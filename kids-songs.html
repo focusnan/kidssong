@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🎵 Kids Songs</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#fff8f0;color:#333;min-height:100vh}
+
+/* ── HEADER ── */
+header{background:linear-gradient(135deg,#ff6b6b,#ffd93d,#6bcb77,#4d96ff);padding:16px 15px 12px;text-align:center}
+header h1{font-size:24px;color:white;text-shadow:1px 1px 3px rgba(0,0,0,.2)}
+header p{color:rgba(255,255,255,.9);font-size:12px;margin-top:3px}
+
+/* ── HOME SEARCH BAR ── */
+.home-search{background:white;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.hs-inner{display:flex;align-items:center;gap:10px;background:#f5f5f5;border:2px solid #ddd;border-radius:25px;padding:10px 16px;transition:border-color .2s}
+.hs-inner:focus-within{border-color:#ff6b6b;background:white}
+.hs-icon{font-size:18px;flex-shrink:0}
+.hs-inner input{flex:1;border:none;background:transparent;font-size:15px;outline:none;color:#333}
+.hs-inner input::placeholder{color:#bbb}
+.hs-clear{background:none;border:none;font-size:18px;color:#bbb;cursor:pointer;flex-shrink:0;padding:0 2px}
+
+/* ── VIEW BAR ── */
+.view-bar{background:white;border-bottom:1px solid #eee;position:sticky;top:0;z-index:100}
+.view-toggle{display:flex;gap:0;padding:10px 14px 0}
+.vt-btn{flex:1;padding:8px;border:none;background:none;font-size:13px;font-weight:700;color:#aaa;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s}
+.vt-btn.active{color:#ff6b6b;border-bottom-color:#ff6b6b}
+.cat-tabs{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tab{padding:6px 14px;border-radius:15px;border:1.5px solid #ddd;background:white;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;color:#666;flex-shrink:0;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.cat-tab.active{background:#ff6b6b;border-color:#ff6b6b;color:white}
+
+/* ── SONG GRID ── */
+.song-grid{padding:12px}
+.grid-label{font-size:12px;color:#aaa;font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:8px 2px 6px;margin-top:4px}
+.song-card{background:white;border-radius:14px;padding:13px 15px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.07);cursor:pointer;display:flex;align-items:center;gap:12px;-webkit-tap-highlight-color:transparent;position:relative}
+.song-card:active{transform:scale(.98)}
+.song-emoji{font-size:32px;flex-shrink:0}
+.song-info{flex:1;min-width:0}
+.song-title{font-size:15px;font-weight:700;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-tags{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.song-tag{font-size:10px;background:#f0f0f0;color:#888;padding:2px 7px;border-radius:8px}
+.song-age-tag{background:#fff3f3;color:#ff6b6b}
+.fav-btn{background:none;border:none;font-size:20px;cursor:pointer;flex-shrink:0;padding:4px;-webkit-tap-highlight-color:transparent;opacity:.4;transition:opacity .2s,transform .2s}
+.fav-btn.active{opacity:1}
+.fav-btn:active{transform:scale(1.3)}
+
+/* ── NO RESULTS (age/topic view only) ── */
+.no-results{display:none;padding:30px 20px;text-align:center;color:#bbb;font-size:14px}
+
+/* ── YOUTUBE SEARCH AREA ── */
+.yta-wrap{padding:14px 12px 30px}
+.yta-heading{font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.yta-loading{text-align:center;padding:30px 20px;color:#aaa}
+.yta-loading .yta-spinner{font-size:36px;display:block;margin-bottom:10px;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.yta-loading p{font-size:13px;line-height:1.6}
+/* result card */
+.yta-card{background:white;border-radius:14px;overflow:hidden;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.yta-card-top{display:flex;gap:0}
+.yta-thumb-wrap{flex:0 0 42%;position:relative;cursor:pointer;background:#1a1a2e;overflow:hidden}
+.yta-thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.yta-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25)}
+.yta-play-circle{width:36px;height:36px;background:#ff0000;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.yta-play-circle svg{width:14px;height:14px;fill:white;margin-left:3px}
+.yta-duration{position:absolute;bottom:4px;right:5px;background:rgba(0,0,0,.75);color:white;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px}
+.yta-info{flex:1;padding:10px 10px 10px 11px;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.yta-title{font-size:13px;font-weight:700;color:#333;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.yta-channel{font-size:11px;color:#aaa;margin-top:4px}
+.yta-card-bottom{padding:0 10px 10px;display:flex;gap:8px;align-items:center}
+.yta-preview-btn{flex:1;background:#f5f5f5;border:none;border-radius:9px;padding:8px;font-size:12px;font-weight:600;color:#555;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.yta-add-btn{flex:1;background:#6bcb77;border:none;border-radius:9px;padding:8px;font-size:12px;font-weight:700;color:white;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .15s}
+.yta-add-btn:active{background:#5ab669}
+/* inline age picker (shown after tapping Add) */
+.yta-age-row{display:flex;gap:6px;padding:0 10px 10px}
+.yta-age-btn{flex:1;padding:7px 4px;border:1.5px solid #ddd;border-radius:9px;background:white;font-size:11px;font-weight:700;color:#777;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .15s}
+.yta-age-btn:active{background:#ff6b6b;border-color:#ff6b6b;color:white}
+.yta-added{text-align:center;padding:6px 10px 10px;font-size:12px;font-weight:700;color:#6bcb77}
+/* error fallback */
+.yta-error{text-align:center;padding:24px 20px}
+.yta-error p{font-size:13px;color:#aaa;margin-bottom:12px;line-height:1.5}
+.yt-fallback-btn{display:inline-flex;align-items:center;gap:8px;background:#ff0000;color:white;padding:11px 20px;border-radius:12px;text-decoration:none;font-size:13px;font-weight:700}
+
+/* ── MODAL ── */
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:1000;flex-direction:column;overflow-y:auto}
+.modal.open{display:flex}
+.modal-header{display:flex;align-items:center;padding:12px 14px;background:#1a1a2e;color:white;position:sticky;top:0;z-index:10;gap:8px}
+.modal-back{background:none;border:none;color:white;font-size:24px;cursor:pointer;padding:2px 8px 2px 0;line-height:1}
+.modal-title{font-size:15px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── VIDEO SPLIT LAYOUT ── */
+.modal-split{display:flex;align-items:stretch;border-bottom:1px solid #e8e8e8}
+.video-left{flex:0 0 44%;background:#1a1a2e;cursor:pointer;position:relative;overflow:hidden;min-height:130px}
+.video-left-aspect{position:relative;width:100%;padding-top:100%}/* square crop */
+.video-left-aspect img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:none}
+.thumb-no-img{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:52px;background:#1a1a2e}
+.thumb-overlay{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25)}
+.play-circle{width:46px;height:46px;background:#ff0000;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(255,0,0,.5)}
+.play-circle svg{width:20px;height:20px;fill:white;margin-left:3px}
+.video-right{flex:1;background:white;padding:12px 13px;display:flex;flex-direction:column;gap:9px;justify-content:center}
+.vr-open-btn{background:#ff0000;border:none;color:white;border-radius:10px;padding:10px 8px;font-size:12px;font-weight:700;cursor:pointer;width:100%;text-align:center;-webkit-tap-highlight-color:transparent}
+.vr-divider{height:1px;background:#f0f0f0}
+.vr-label{font-size:10px;font-weight:700;color:#ff6b6b;text-transform:uppercase;letter-spacing:.5px}
+.vr-hint{font-size:10px;color:#bbb;margin-top:-5px;line-height:1.4}
+.vr-row{display:flex;gap:6px}
+.vr-input{flex:1;background:#f5f5f5;border:1.5px solid #ddd;border-radius:10px;padding:7px 10px;font-size:12px;outline:none;color:#333;min-width:0}
+.vr-input:focus{border-color:#ff6b6b;background:white}
+.vr-btn{background:#ff6b6b;border:none;color:white;border-radius:10px;padding:7px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+
+/* ── MODAL TABS ── */
+.modal-tabs{display:flex;background:#1a1a2e;padding:0 12px 10px;gap:6px}
+.modal-tab{padding:7px 14px;border-radius:14px;border:none;font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.1);color:rgba(255,255,255,.55);transition:all .2s;-webkit-tap-highlight-color:transparent}
+.modal-tab.active{background:#ff6b6b;color:white}
+
+/* ── LYRICS PANEL ── */
+.panel{display:none;padding:12px}
+.panel.active{display:block}
+.lyric-line{background:white;border-radius:11px;padding:11px 13px;margin-bottom:9px;box-shadow:0 1px 5px rgba(0,0,0,.07);cursor:pointer}
+.lyric-line.hl{background:#fff3f3}
+.lyric-en{font-size:14px;font-weight:700;color:#333;line-height:1.7}
+.lyric-th{font-size:13px;color:#ff6b6b;margin-top:4px;line-height:1.5}
+.cw{cursor:pointer;border-radius:4px;padding:1px 3px;border-bottom:2px dotted #ffd93d;-webkit-tap-highlight-color:transparent}
+.cw.active{background:#ffd93d}
+
+/* ── VOCAB PANEL ── */
+.teacher-card{background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:14px;padding:15px;margin-bottom:14px}
+.tc-ph{text-align:center;color:#666;font-size:13px;padding:8px 0}
+.tc-ph span{font-size:26px;display:block;margin-bottom:6px}
+.tc-word{font-size:22px;font-weight:800;color:#ffd93d}
+.tc-th{font-size:16px;color:#ff6b6b;margin-top:3px;font-weight:700}
+.tc-div{height:1px;background:rgba(255,255,255,.1);margin:10px 0}
+.tc-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.35);margin-bottom:5px}
+.tc-use{font-size:12px;color:rgba(255,255,255,.85);line-height:1.6}
+.tc-exs{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+.tc-ex{background:rgba(255,255,255,.07);border-left:3px solid #6bcb77;border-radius:0 7px 7px 0;padding:7px 11px;font-size:12px;color:rgba(255,255,255,.9);font-style:italic;line-height:1.5}
+.tc-ex b{font-style:normal;font-weight:700;color:#6bcb77;margin-right:4px}
+.words-hint{font-size:11px;color:#aaa;text-align:center;margin-bottom:10px}
+.words-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.wchip{background:white;border-radius:11px;padding:11px;text-align:center;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.07);transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.wchip:active{transform:scale(.95)}
+.wchip.sel{background:#fff3f3;border:2px solid #ff6b6b}
+.wc-en{font-size:14px;font-weight:700;color:#333}
+.wc-th{font-size:11px;color:#ff6b6b;margin-top:2px}
+
+/* ── MOCHI BOT ── */
+.mochi-header{display:flex;align-items:center;gap:10px;background:#fff3f3;border-radius:12px;padding:12px;margin-bottom:12px}
+.mochi-avatar{font-size:36px;line-height:1}
+.mochi-info h3{font-size:15px;font-weight:700;color:#333}
+.mochi-info p{font-size:12px;color:#aaa}
+.mochi-word-selector{margin-bottom:12px}
+.mochi-ws-label{font-size:11px;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.mochi-chips{display:flex;flex-wrap:wrap;gap:7px}
+.mochi-chip{padding:6px 12px;border-radius:14px;border:1.5px solid #ddd;background:white;font-size:12px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .2s}
+.mochi-chip.active{background:#ff6b6b;border-color:#ff6b6b;color:white}
+.chat-area{background:white;border-radius:14px;padding:12px;min-height:200px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:10px;border:1.5px solid #f0f0f0}
+.chat-msg{display:flex;gap:8px;align-items:flex-end}
+.chat-msg.kid{flex-direction:row-reverse}
+.chat-bubble{max-width:75%;padding:9px 13px;border-radius:16px;font-size:13px;line-height:1.5}
+.chat-msg.bot .chat-bubble{background:#f0f4ff;border-bottom-left-radius:4px;color:#333}
+.chat-msg.kid .chat-bubble{background:#ff6b6b;border-bottom-right-radius:4px;color:white}
+.chat-avatar{font-size:22px;flex-shrink:0;line-height:1}
+.chat-input-row{display:flex;gap:8px}
+.chat-input{flex:1;border:1.5px solid #ddd;border-radius:20px;padding:9px 14px;font-size:14px;outline:none}
+.chat-input:focus{border-color:#ff6b6b}
+.chat-send{background:#ff6b6b;border:none;color:white;border-radius:20px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.mochi-choices{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.mochi-choice{background:#f5f5f5;border:1.5px solid #ddd;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;text-align:left;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.mochi-choice:active{transform:scale(.97)}
+.mochi-choice.correct-ans{background:#d4edda;border-color:#6bcb77;color:#2d6a4f}
+.mochi-choice.wrong-ans{background:#fde8e8;border-color:#ff6b6b;color:#c62828}
+.mochi-idle{text-align:center;color:#ccc;padding:30px 0;font-size:13px}
+.mochi-idle span{font-size:40px;display:block;margin-bottom:8px}
+
+/* ── MODAL FOOTER ── */
+.modal-footer{padding:10px 14px;background:#f9f9f9;text-align:center;font-size:11px;color:#bbb}
+
+/* ── MOCHI VOICE ── */
+.voice-area{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0 4px}
+.mic-btn{width:78px;height:78px;border-radius:50%;border:none;background:#ff6b6b;color:white;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(255,107,107,.45);-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.mic-btn:active{transform:scale(.94)}
+.mic-icon{font-size:30px;line-height:1}
+.mic-label{font-size:10px;font-weight:700;margin-top:2px}
+.mic-btn.listening{background:#e53935;animation:mic-pulse 1s ease-in-out infinite}
+@keyframes mic-pulse{0%,100%{box-shadow:0 0 0 0 rgba(229,57,53,.5)}60%{box-shadow:0 0 0 16px rgba(229,57,53,0)}}
+.voice-transcript{font-size:13px;color:#555;text-align:center;min-height:22px;padding:9px 16px;background:#f5f5f5;border-radius:12px;width:100%;box-sizing:border-box;line-height:1.5;font-style:italic}
+.voice-hint{font-size:11px;color:#bbb;text-align:center;line-height:1.5}
+.voice-no-support{text-align:center;padding:16px;font-size:12px;color:#aaa;background:#fafafa;border-radius:12px}
+.voice-no-support a{color:#ff6b6b}
+
+/* ── SETTINGS ── */
+.settings-btn{background:rgba(255,255,255,.2);border:none;color:white;font-size:20px;padding:4px 10px;border-radius:10px;cursor:pointer;position:absolute;right:12px;top:50%;transform:translateY(-50%);-webkit-tap-highlight-color:transparent}
+.settings-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:2000;flex-direction:column;overflow-y:auto}
+.settings-modal.open{display:flex}
+.settings-body{flex:1;background:#f8f8f8;padding:0 14px 30px}
+.settings-section{background:white;border-radius:14px;padding:14px;margin-top:14px;box-shadow:0 1px 5px rgba(0,0,0,.07)}
+.settings-section-title{font-size:12px;font-weight:700;color:#ff6b6b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.channel-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f0f0}
+.channel-item:last-child{border-bottom:none}
+.channel-emoji{font-size:26px;flex-shrink:0}
+.channel-info{flex:1;min-width:0}
+.channel-name{font-size:14px;font-weight:700;color:#333}
+.channel-sub{font-size:11px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-toggle{width:44px;height:24px;background:#ddd;border-radius:12px;border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+.ch-toggle.on{background:#ff6b6b}
+.ch-toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;background:white;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.ch-toggle.on::after{transform:translateX(20px)}
+
+/* ── MY SONGS ── */
+.vt-btn-my{flex:1;padding:8px;border:none;background:none;font-size:13px;font-weight:700;color:#aaa;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;position:relative}
+.vt-btn-my.active{color:#ffd93d;border-bottom-color:#ffd93d}
+.my-badge{background:#ff6b6b;color:white;font-size:9px;font-weight:700;border-radius:6px;padding:1px 5px;margin-left:4px;display:inline-block;vertical-align:middle}
+.add-btn{background:#6bcb77;border:none;color:white;border-radius:10px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;-webkit-tap-highlight-color:transparent;transition:all .2s;white-space:nowrap}
+.add-btn.added{background:#e0f7e0;color:#2d7a2d;border:1.5px solid #6bcb77}
+.empty-mylist{text-align:center;padding:40px 20px;color:#aaa}
+.empty-mylist .big-icon{font-size:52px;margin-bottom:12px}
+.empty-mylist h3{font-size:15px;font-weight:700;color:#555;margin-bottom:6px}
+.empty-mylist p{font-size:12px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header style="position:relative">
+  <h1>🎵 Kids Songs</h1>
+  <p>เพลงเด็กพร้อมคำแปลภาษาไทย • English Songs with Thai Translation</p>
+  <button class="settings-btn" onclick="openSettings()" title="Settings">⚙️</button>
+</header>
+
+<!-- HOME SEARCH -->
+<div class="home-search">
+  <div class="hs-inner">
+    <span class="hs-icon">🔍</span>
+    <input type="text" id="homeSearch" placeholder="ค้นหาเพลง... Search songs..."
+      oninput="doHomeSearch(this.value)">
+    <button class="hs-clear" id="hsClear" onclick="clearSearch()">✕</button>
+  </div>
+</div>
+
+<!-- VIEW BAR -->
+<div class="view-bar">
+  <div class="view-toggle">
+    <button class="vt-btn active" id="vbAge" onclick="setView('age',this)">👶 By Age</button>
+    <button class="vt-btn" id="vbTopic" onclick="setView('topic',this)">🎨 By Topic</button>
+    <button class="vt-btn-my" id="vbMy" onclick="setView('my',this)">⭐ My Songs<span class="my-badge" id="myBadge" style="display:none">0</span></button>
+  </div>
+  <div class="cat-tabs" id="catTabs"></div>
+</div>
+
+<!-- SONG GRID -->
+<div id="songGrid" class="song-grid"></div>
+<!-- simple no-results for age/topic view -->
+<div id="noResults" class="no-results">ไม่พบเพลงในหมวดนี้</div>
+<!-- YouTube auto-search results (shown when text-search finds nothing) -->
+<div id="ytSearchArea" style="display:none"></div>
+
+<!-- ── SONG MODAL ── -->
+<div id="songModal" class="modal">
+  <div class="modal-header">
+    <button class="modal-back" onclick="closeModal()">←</button>
+    <span class="modal-title" id="modalTitle"></span>
+  </div>
+
+  <!-- VIDEO + CONTROLS SPLIT -->
+  <div class="modal-split">
+    <!-- LEFT: compact video thumbnail -->
+    <div class="video-left" onclick="openYouTube()">
+      <div class="video-left-aspect">
+        <div class="thumb-no-img" id="thumbBg"></div>
+        <img id="videoThumb" src="" alt="">
+        <div class="thumb-overlay">
+          <div class="play-circle">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- RIGHT: open button + parent URL paste -->
+    <div class="video-right">
+      <button class="vr-open-btn" onclick="openYouTube()">▶ เปิดวิดีโอบน YouTube</button>
+      <div class="vr-divider"></div>
+      <div class="vr-label">🔗 เปลี่ยนวิดีโอ</div>
+      <div class="vr-hint">วาง YouTube URL แล้วกด Set</div>
+      <div class="vr-row">
+        <input class="vr-input" type="text" id="psInput" placeholder="https://youtube.com/watch?v=..."
+          onkeydown="if(event.key==='Enter')doParentSearch()">
+        <button class="vr-btn" onclick="doParentSearch()">Set</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-tabs">
+    <button class="modal-tab active" onclick="switchTab('lyrics')">📝 เนื้อเพลง</button>
+    <button class="modal-tab" onclick="switchTab('vocab')">👩‍🏫 คำศัพท์</button>
+    <button class="modal-tab" onclick="switchTab('bot')">🐻 ฝึกกับโมจิ</button>
+  </div>
+
+  <div id="lyricsPanel" class="panel active"></div>
+  <div id="vocabPanel" class="panel"></div>
+  <div id="botPanel" class="panel"></div>
+
+  <div class="modal-footer">แตะคำที่ขีดเส้นใต้เพื่อดูความหมาย • Tap underlined words for meaning</div>
+</div>
+
+<!-- ── SETTINGS MODAL ── -->
+<div id="settingsModal" class="settings-modal">
+  <div class="modal-header">
+    <button class="modal-back" onclick="closeSettings()">←</button>
+    <span class="modal-title">⚙️ ตั้งค่า • Settings</span>
+  </div>
+  <div class="settings-body">
+    <div class="settings-section">
+      <div class="settings-section-title">📺 YouTube Channels</div>
+      <p style="font-size:12px;color:#aaa;margin-bottom:12px">เลือกช่องที่ต้องการค้นหาเพลง • Choose channels for video search</p>
+      <div id="channelList"></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">ℹ️ วิธีใช้ • How it works</div>
+      <p style="font-size:12px;color:#777;line-height:1.7">เมื่อกดดูวิดีโอ ระบบจะค้นหาเพลงบน YouTube โดยใช้ชื่อช่องแรกที่เปิดไว้<br><br>When you tap a video, it searches YouTube using the first enabled channel name + song title.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  SONG DATABASE  (26 songs)
+// ═══════════════════════════════════════════════════════════════
+const DB = [
+  // ── AGE 0-2 ──────────────────────────────────────────────────
+  {id:"baby-shark",title:"Baby Shark",emoji:"🦈",age:"0-2",
+   topics:["animals","sea","family"],
+   search:"CoComelon Baby Shark",
+   lyrics:[
+    {en:"Baby shark, doo doo doo doo doo doo",th:"ฉลามน้อย ดู ดู ดู ดู ดู ดู"},
+    {en:"Baby shark!",th:"ฉลามน้อย!"},
+    {en:"Mommy shark, doo doo doo doo doo doo",th:"แม่ฉลาม ดู ดู ดู ดู ดู ดู"},
+    {en:"Daddy shark, doo doo doo doo doo doo",th:"พ่อฉลาม ดู ดู ดู ดู ดู ดู"},
+    {en:"Grandma shark, doo doo doo doo doo doo",th:"ยายฉลาม ดู ดู ดู ดู ดู ดู"},
+    {en:"Let's go hunt, doo doo doo doo doo doo",th:"ไปล่าเหยื่อ ดู ดู ดู ดู ดู ดู"},
+    {en:"Run away, doo doo doo doo doo doo",th:"วิ่งหนีเร็ว ดู ดู ดู ดู ดู ดู"},
+    {en:"Safe at last, doo doo doo doo doo doo",th:"ปลอดภัยแล้ว ดู ดู ดู ดู ดู ดู"},
+   ],
+   vocab:[
+    {en:"Baby shark",th:"ฉลามน้อย",usage:'"Shark" is a noun — a large, powerful fish that lives in the ocean.',examples:["Baby shark swims in the deep blue sea.","A great white shark is very scary!","The baby shark in the song is friendly."]},
+    {en:"Hunt for food",th:"ล่าหาอาหาร",usage:'"Hunt" is a verb — to search for and catch animals or food.',examples:["Lions hunt for food at night.","We hunt for Easter eggs in the garden.","Big sharks hunt for fish in the ocean."]},
+    {en:"Run away!",th:"วิ่งหนีเร็ว!",usage:'"Run away" is a phrase — to escape quickly from danger.',examples:["Run away from the big wave!","The rabbits ran away from the fox.","If you see a shark, run away fast!"]},
+    {en:"Stay safe",th:"อยู่อย่างปลอดภัย",usage:'"Safe" is an adjective — free from danger or harm.',examples:["Hold my hand — stay safe!","The animals are safe inside the fence.","Always wear a seatbelt to stay safe."]},
+    {en:"Swim away",th:"ว่ายหนีไป",usage:'"Away" is an adverb — moving to a distance from here.',examples:["The fish swam away quickly.","Put your toys away after playing.","She walked far away into the forest."]},
+   ]},
+
+  {id:"twinkle",title:"Twinkle Twinkle Little Star",emoji:"⭐",age:"0-2",
+   topics:["nature","space"],
+   search:"CoComelon Twinkle Twinkle Little Star",
+   lyrics:[
+    {en:"Twinkle, twinkle, little star",th:"ระยิบระยับ ดาวดวงน้อย"},
+    {en:"How I wonder what you are",th:"ฉันสงสัยว่าเจ้าคืออะไร"},
+    {en:"Up above the world so high",th:"อยู่สูงเหนือโลกกว้างไกล"},
+    {en:"Like a diamond in the sky",th:"เหมือนเพชรบนท้องฟ้า"},
+    {en:"When the blazing sun is gone",th:"เมื่อแสงตะวันลับฟ้าไป"},
+    {en:"Then you show your little light",th:"เจ้าก็ส่องแสงน้อยๆ ของเจ้า"},
+    {en:"Twinkle, twinkle, all the night",th:"ระยิบระยับตลอดทั้งคืน"},
+   ],
+   vocab:[
+    {en:"Twinkle twinkle",th:"ระยิบระยับ",usage:'"Twinkle" is a verb — to shine with a small flickering light.',examples:["Stars twinkle in the dark sky at night.","Her eyes twinkle when she smiles.","Christmas lights twinkle beautifully."]},
+    {en:"Wish on a star",th:"ขอพรจากดาว",usage:'"Star" is a noun — a huge ball of burning gas far away in space.',examples:["I can see five stars tonight!","The star shines brightest on clear nights.","My teacher gave me a gold star!"]},
+    {en:"I wonder why",th:"ฉันสงสัยว่าทำไม",usage:'"Wonder" is a verb — to think curiously about something.',examples:["I wonder what is inside that box.","She wonders why the sky is blue.","I wonder where my cat went."]},
+    {en:"Like a diamond",th:"เหมือนเพชร",usage:'"Diamond" is a noun — a precious sparkling gem.',examples:["A diamond ring sparkles in sunlight.","Diamonds are the hardest natural material.","Stars look like diamonds in the night sky."]},
+    {en:"Shine your light",th:"ส่องแสงของเธอ",usage:'"Light" is a noun — brightness that helps us see.',examples:["Turn on the light — it is dark!","The firefly makes its own light.","Sunlight shines through the window."]},
+   ]},
+
+  {id:"zoom-zoom",title:"Zoom Zoom Zoom (We're Going to the Moon)",emoji:"🚀",age:"0-2",
+   topics:["space","movement"],
+   search:"CoComelon Zoom Zoom Zoom We're Going to the Moon",
+   lyrics:[
+    {en:"Zoom zoom zoom, we're going to the moon",th:"ซูม ซูม ซูม เราจะไปดวงจันทร์"},
+    {en:"Zoom zoom zoom, we'll be there very soon",th:"ซูม ซูม ซูม เราจะถึงในไม่ช้า"},
+    {en:"If you want to take a trip",th:"ถ้าเธออยากออกเดินทาง"},
+    {en:"Climb aboard my rocket ship",th:"ก็ขึ้นยานอวกาศของฉันมาเลย"},
+    {en:"Zoom zoom zoom, we're going to the moon",th:"ซูม ซูม ซูม เราจะไปดวงจันทร์"},
+    {en:"Five, four, three, two, one... Blast off!",th:"ห้า สี่ สาม สอง หนึ่ง... ปล่อยจรวด!"},
+   ],
+   vocab:[
+    {en:"Go to the moon",th:"ไปดวงจันทร์",usage:'"Moon" is a noun — the large round object that orbits Earth and glows at night.',examples:["The moon lights up the night sky.","Astronauts went to the moon in 1969.","I can see the full moon from my window!"]},
+    {en:"Ride a rocket",th:"ขึ้นจรวด",usage:'"Rocket" is a noun — a vehicle that flies into space using powerful engines.',examples:["The rocket blasted off with a big boom!","Astronauts ride rockets to the space station.","I want to ride a rocket when I grow up!"]},
+    {en:"Take a trip",th:"ออกเดินทาง",usage:'"Trip" is a noun — a journey to somewhere.',examples:["We took a trip to the mountains.","A trip to the moon would take 3 days.","Our school trip was so much fun!"]},
+    {en:"Zoom zoom zoom!",th:"พุ่งไปเร็ว!",usage:'"Zoom" is a verb — to move very fast.',examples:["The car zoomed down the highway.","Zoom zoom zoom — the rocket went up fast!","He zoomed past me on his scooter."]},
+    {en:"Blast off!",th:"ปล่อยจรวด!",usage:'"Blast off" is a phrase — the exciting moment when a rocket launches.',examples:["We counted: 3, 2, 1 — blast off!","The rocket had a perfect blast off.","Everyone cheered at blast off!"]},
+   ]},
+
+  {id:"planet-song",title:"The Planet Song",emoji:"🪐",age:"3-5",
+   topics:["space","learning","numbers"],
+   search:"Super Simple Songs The Planet Song solar system kids",
+   lyrics:[
+    {en:"Mercury is the first, closest to the sun",th:"ดาวพุธเป็นดวงแรก อยู่ใกล้ดวงอาทิตย์มากที่สุด"},
+    {en:"Venus is the second, the brightest one",th:"ดาวศุกร์เป็นดวงที่สอง สว่างที่สุดในท้องฟ้า"},
+    {en:"Earth is the third, our beautiful home",th:"โลกเป็นดวงที่สาม บ้านสวยงามของเรา"},
+    {en:"Mars is the fourth, the red planet",th:"ดาวอังคารเป็นดวงที่สี่ ดาวเคราะห์สีแดง"},
+    {en:"Jupiter is fifth, the biggest of all",th:"ดาวพฤหัสเป็นดวงที่ห้า ใหญ่ที่สุดในบรรดาทั้งหมด"},
+    {en:"Saturn is the sixth, with rings around",th:"ดาวเสาร์เป็นดวงที่หก มีวงแหวนล้อมรอบ"},
+    {en:"Uranus is seventh, it spins on its side",th:"ดาวยูเรนัสเป็นดวงที่เจ็ด หมุนตะแคงข้าง"},
+    {en:"Neptune is eighth, the farthest to find",th:"ดาวเนปจูนเป็นดวงที่แปด อยู่ไกลที่สุด"},
+   ],
+   vocab:[
+    {en:"Name a planet",th:"บอกชื่อดาวเคราะห์",usage:'"Planet" is a noun — a large round object that orbits a star.',examples:["Earth is the planet we live on.","There are 8 planets in our solar system.","Can you name a planet with rings?"]},
+    {en:"Explore space",th:"สำรวจอวกาศ",usage:'"Space" is a noun — the vast area beyond Earth\'s atmosphere.',examples:["Astronauts travel to space in rockets.","Space is dark and very cold.","I dream of exploring space one day!"]},
+    {en:"Close to the sun",th:"ใกล้ดวงอาทิตย์",usage:'"Sun" is a noun — the star at the center of our solar system.',examples:["Plants grow toward the sun.","Never look directly at the sun.","Mercury is the closest planet to the sun."]},
+    {en:"Saturn's rings",th:"วงแหวนของดาวเสาร์",usage:'"Rings" are circles of ice and rock floating around a planet.',examples:["Saturn has beautiful rings around it.","The rings of Saturn are made of ice.","I drew a planet with big rings in art class."]},
+    {en:"Orbit the sun",th:"โคจรรอบดวงอาทิตย์",usage:'"Orbit" is a verb — to travel in a circular path around something.',examples:["Earth orbits the sun once a year.","The moon orbits Earth every 27 days.","All 8 planets orbit our sun."]},
+   ]},
+
+  {id:"wheels",title:"Wheels on the Bus",emoji:"🚌",age:"0-2",
+   topics:["transport","movement"],
+   search:"CoComelon Wheels on the Bus",
+   lyrics:[
+    {en:"The wheels on the bus go round and round",th:"ล้อรถบัสหมุนวนไปเรื่อยๆ"},
+    {en:"All through the town",th:"ตลอดทั่วเมือง"},
+    {en:"The wipers on the bus go swish swish swish",th:"ที่ปัดน้ำฝนปัดเฉือนเฉือน"},
+    {en:"The horn on the bus goes beep beep beep",th:"แตรรถบัสดังบีบบีบบีบ"},
+    {en:"The people on the bus go up and down",th:"ผู้โดยสารขึ้นลงไปตลอด"},
+    {en:"The driver on the bus says move on back",th:"คนขับบอกให้ถอยไปด้านหลัง"},
+    {en:"The babies on the bus go wah wah wah",th:"เด็กน้อยบนรถร้องไห้ แว้แว้แว้"},
+   ],
+   vocab:[
+    {en:"Wheels go round",th:"ล้อหมุนวน",usage:'"Wheels" are round parts that make vehicles move forward.',examples:["My bike has two wheels.","Big trucks have many wheels.","The bus wheels go round and round."]},
+    {en:"Ride the bus",th:"ขึ้นรถบัส",usage:'"Bus" is a noun — a large vehicle that carries many passengers.',examples:["I ride the bus to school every day.","The bus stops at every corner.","We waited at the bus stop."]},
+    {en:"Drive the bus",th:"ขับรถบัส",usage:'"Driver" is a noun — the person who controls a vehicle.',examples:["The bus driver greets everyone.","A driver must follow road rules.","My uncle is a taxi driver."]},
+    {en:"All through town",th:"ทั่วทั้งเมือง",usage:'"Town" is a noun — a place where people live, smaller than a city.',examples:["I live in a small friendly town.","There is a park in the center of town.","The bus goes all through town."]},
+    {en:"Honk the horn",th:"บีบแตร",usage:'"Horn" is a noun — it makes a loud warning sound on a vehicle.',examples:["The driver honked the horn.","Beep beep! — that is the bus horn.","Don\'t honk the horn late at night."]},
+   ]},
+
+  {id:"row-row",title:"Row Row Row Your Boat",emoji:"🚣",age:"0-2",
+   topics:["nature","movement","animals"],
+   search:"CoComelon Row Row Row Your Boat",
+   lyrics:[
+    {en:"Row, row, row your boat",th:"พาย พาย พายเรือ"},
+    {en:"Gently down the stream",th:"เบาๆ ลงตามลำธาร"},
+    {en:"Merrily, merrily, merrily, merrily",th:"ร่าเริง ร่าเริง ร่าเริง ร่าเริง"},
+    {en:"Life is but a dream",th:"ชีวิตก็เหมือนความฝัน"},
+    {en:"If you see a crocodile",th:"ถ้าเจ้าเห็นจระเข้"},
+    {en:"Don't forget to scream!",th:"อย่าลืมกรีดร้องนะ!"},
+   ],
+   vocab:[
+    {en:"Row your boat",th:"พายเรือของเธอ",usage:'"Row" is a verb — to move a boat using paddles called oars.',examples:["Let\'s row our boat across the lake.","He rows every morning for exercise.","Row, row, row your boat!"]},
+    {en:"Row it gently",th:"พายเบาๆ",usage:'"Gently" is an adverb — softly and carefully.',examples:["She gently picked up the baby bird.","Brush your teeth gently.","Row the boat gently down the stream."]},
+    {en:"Life is a dream",th:"ชีวิตเหมือนความฝัน",usage:'"Dream" is a noun — images you see when sleeping, or a hope for the future.',examples:["I had a wonderful dream about flying.","My dream is to become a doctor.","Dream big — anything is possible!"]},
+    {en:"See a crocodile!",th:"เห็นจระเข้!",usage:'"Crocodile" is a noun — a large dangerous reptile with sharp teeth.',examples:["The crocodile opened its enormous mouth.","Never swim near crocodiles.","We saw a crocodile at the zoo."]},
+    {en:"Don't forget to scream!",th:"อย่าลืมกรีดร้อง!",usage:'"Scream" is a verb — to shout very loudly from fear or excitement.',examples:["She screamed when she saw the spider.","The crowd screamed with joy.","Don\'t scream indoors — please!"]},
+   ]},
+
+  {id:"baa-baa",title:"Baa Baa Black Sheep",emoji:"🐑",age:"0-2",
+   topics:["animals","farm","family"],
+   search:"CoComelon Baa Baa Black Sheep",
+   lyrics:[
+    {en:"Baa baa black sheep, have you any wool?",th:"แกะดำแกะดำ เจ้ามีขนไหมนะ?"},
+    {en:"Yes sir, yes sir, three bags full",th:"มีครับ มีครับ สามถุงเต็มเลย"},
+    {en:"One for the master, one for the dame",th:"ถุงหนึ่งสำหรับนาย ถุงหนึ่งสำหรับนาง"},
+    {en:"And one for the little boy who lives down the lane",th:"และถุงหนึ่งสำหรับเด็กน้อยที่อยู่ปลายทาง"},
+   ],
+   vocab:[
+    {en:"Bag of wool",th:"ถุงขนแกะ",usage:'"Wool" is a noun — the soft fluffy coat of a sheep, used to make warm clothes.',examples:["Sweaters are made from wool.","The sheep\'s wool is very soft.","Grandma knits scarves with wool."]},
+    {en:"Bags full",th:"ถุงที่เต็ม",usage:'"Full" is an adjective — containing as much as possible.',examples:["The bag is full of apples.","I am full — I can\'t eat any more.","Three bags full of soft wool!"]},
+    {en:"Count to three",th:"นับถึงสาม",usage:'"Three" is the number 3 — one more than two.',examples:["I have three pets — a cat, dog, and fish.","Count: one, two, three!","Three bags full of wool!"]},
+    {en:"Little boy",th:"เด็กน้อย",usage:'"Little" is an adjective — small in size.',examples:["I have a little kitten at home.","She ate a little piece of cake.","The little boy ran down the lane."]},
+   ]},
+
+  {id:"itsy-bitsy",title:"Itsy Bitsy Spider",emoji:"🕷️",age:"0-2",
+   topics:["animals","nature","movement"],
+   search:"CoComelon Itsy Bitsy Spider",
+   lyrics:[
+    {en:"The itsy bitsy spider went up the water spout",th:"แมงมุมตัวน้อยปีนขึ้นท่อน้ำ"},
+    {en:"Down came the rain and washed the spider out",th:"ฝนตกมาพาแมงมุมไหลออกไป"},
+    {en:"Out came the sun and dried up all the rain",th:"ดวงอาทิตย์ออกมาทำให้ฝนแห้งหมด"},
+    {en:"And the itsy bitsy spider went up the spout again",th:"แมงมุมตัวน้อยก็ปีนขึ้นไปอีกครั้ง"},
+   ],
+   vocab:[
+    {en:"Itsy bitsy spider",th:"แมงมุมตัวน้อย",usage:'"Spider" is a noun — a small creature with eight legs that spins webs.',examples:["The spider spun a beautiful web.","I found a spider in the bathtub.","Some spiders are tiny and harmless!"]},
+    {en:"Down came the rain",th:"ฝนตกลงมา",usage:'"Rain" is a noun — water that falls from clouds in the sky.',examples:["I love jumping in puddles when it rains.","The rain washed the car clean.","Bring an umbrella — it might rain today."]},
+    {en:"Out came the sun",th:"ดวงอาทิตย์ออกมา",usage:'"Sun" is a noun — the big star that gives us light and warmth.',examples:["The sun rises every morning in the east.","Plants grow toward the sun.","Out came the sun after the storm!"]},
+    {en:"Try again!",th:"ลองอีกครั้ง!",usage:'"Again" is an adverb — one more time.',examples:["Can you say that again, please?","She tried again after she failed.","Never give up — try again!"]},
+   ]},
+
+  {id:"mary-lamb",title:"Mary Had a Little Lamb",emoji:"🐏",age:"0-2",
+   topics:["animals","farm","learning"],
+   search:"CoComelon Mary Had a Little Lamb",
+   lyrics:[
+    {en:"Mary had a little lamb",th:"แมรี่มีลูกแกะตัวเล็กๆ"},
+    {en:"Its fleece was white as snow",th:"ขนฟูขาวเหมือนหิมะ"},
+    {en:"And everywhere that Mary went",th:"และทุกที่ที่แมรี่ไป"},
+    {en:"The lamb was sure to go",th:"ลูกแกะก็ตามไปด้วยแน่นอน"},
+    {en:"It followed her to school one day",th:"มันตามเธอไปโรงเรียนวันหนึ่ง"},
+    {en:"It made the children laugh and play",th:"ทำให้เด็กๆ หัวเราะและเล่นกัน"},
+   ],
+   vocab:[
+    {en:"Little lamb",th:"ลูกแกะน้อย",usage:'"Lamb" is a noun — a baby sheep. It is soft and fluffy.',examples:["The little lamb runs in the field.","Baby sheep are called lambs.","The lamb followed Mary everywhere."]},
+    {en:"White as snow",th:"ขาวเหมือนหิมะ",usage:'"White" is a color — the color of snow, clouds, and milk.',examples:["Snow is white and cold.","She wore a white dress to the party.","White clouds float in the blue sky."]},
+    {en:"Follow me home",th:"ตามฉันกลับบ้าน",usage:'"Follow" is a verb — to go behind someone or copy what they do.',examples:["The puppy follows me everywhere.","Follow the arrows to find the exit.","Please follow the class rules."]},
+    {en:"Make them laugh",th:"ทำให้หัวเราะ",usage:'"Laugh" is a verb — to make sounds when something is funny.',examples:["The baby laughs at funny faces.","We all laughed at the funny joke.","Laugh and the whole world laughs with you."]},
+   ]},
+
+  {id:"rock-a-bye",title:"Rock-a-Bye Baby",emoji:"🌙",age:"0-2",
+   topics:["family","nature"],
+   search:"CoComelon Rock a Bye Baby lullaby",
+   lyrics:[
+    {en:"Rock-a-bye baby on the treetop",th:"โยกเยกทารกบนยอดไม้"},
+    {en:"When the wind blows the cradle will rock",th:"เมื่อลมพัดเปลจะแกว่ง"},
+    {en:"When the bough breaks the cradle will fall",th:"เมื่อกิ่งไม้หักเปลจะตก"},
+    {en:"And down will come baby, cradle and all",th:"และทารกเปลและทุกสิ่งจะตกลงมา"},
+   ],
+   vocab:[
+    {en:"Rock-a-bye baby",th:"โยกเยกทารก",usage:'"Rock" is a verb — to move gently back and forth.',examples:["Mom rocks the baby to sleep.","The boat rocks on the waves.","She rocked in the rocking chair."]},
+    {en:"Wind is blowing",th:"ลมกำลังพัด",usage:'"Wind" is a noun — moving air that can be gentle or very strong.',examples:["The wind blows the leaves off the trees.","It is so windy today!","A gentle wind cooled us down."]},
+    {en:"Don't let it fall!",th:"อย่าให้ตก!",usage:'"Fall" is a verb — to drop down to a lower place.',examples:["Be careful not to fall off your bike.","Leaves fall from trees in autumn.","She slipped and had a bad fall."]},
+    {en:"Up in the tree",th:"บนยอดไม้",usage:'"Tree" is a noun — a tall plant with a trunk, branches, and leaves.',examples:["We climbed the big mango tree.","Birds build nests in trees.","The tallest tree in the park is huge!"]},
+   ]},
+
+  // ── AGE 3-5 ──────────────────────────────────────────────────
+  {id:"abc",title:"ABC Song",emoji:"🔤",age:"3-5",
+   topics:["learning"],
+   search:"CoComelon ABC Song alphabet phonics",
+   lyrics:[
+    {en:"A B C D E F G",th:"เอ บี ซี ดี อี เอฟ จี"},
+    {en:"H I J K L M N O P",th:"เอช ไอ เจ เค แอล เอ็ม เอ็น โอ พี"},
+    {en:"Q R S, T U V",th:"คิว อาร์ เอส ที ยู วี"},
+    {en:"W X Y and Z",th:"ดับบิ้วยู เอ็กซ์ วาย แซด"},
+    {en:"Now I know my ABCs",th:"ตอนนี้ฉันรู้จัก เอบีซีแล้ว"},
+    {en:"Next time won't you sing with me?",th:"ครั้งหน้าร้องกับฉันด้วยนะ"},
+   ],
+   vocab:[
+    {en:"Learn the alphabet",th:"เรียนตัวอักษร",usage:'"Alphabet" is a noun — the complete set of letters. English has 26.',examples:["The English alphabet has 26 letters.","Learning the alphabet helps you read.","A is the first letter of the alphabet."]},
+    {en:"Sing with me!",th:"ร้องกับฉันด้วย!",usage:'"Sing" is a verb — to make musical sounds with your voice.',examples:["I love to sing in the shower.","The birds sing beautifully every morning.","Let\'s sing the ABC song together!"]},
+    {en:"Now I know!",th:"ตอนนี้ฉันรู้แล้ว!",usage:'"Know" is a verb — to have information or be familiar with something.',examples:["I know how to count to 100.","Do you know where the library is?","Now I know my ABCs!"]},
+    {en:"Next time",th:"ครั้งหน้า",usage:'"Next" is an adjective — the one coming right after this one.',examples:["What letter comes next after D?","Next time, I\'ll remember my umbrella.","Sing with me next time!"]},
+   ]},
+
+  {id:"old-mac",title:"Old MacDonald Had a Farm",emoji:"🐄",age:"3-5",
+   topics:["animals","farm"],
+   search:"CoComelon Old MacDonald Had a Farm",
+   lyrics:[
+    {en:"Old MacDonald had a farm, E-I-E-I-O",th:"คุณลุงแมคโดนัลมีฟาร์ม อี-ไอ-อี-ไอ-โอ"},
+    {en:"And on his farm he had a cow, E-I-E-I-O",th:"ในฟาร์มมีวัวตัวหนึ่ง อี-ไอ-อี-ไอ-โอ"},
+    {en:"With a moo moo here, and a moo moo there",th:"มีเสียงมูๆ ที่นี่ มูๆ ที่นั่น"},
+    {en:"And on his farm he had a pig, E-I-E-I-O",th:"ในฟาร์มมีหมูตัวหนึ่ง อี-ไอ-อี-ไอ-โอ"},
+    {en:"And on his farm he had a duck, E-I-E-I-O",th:"ในฟาร์มมีเป็ดตัวหนึ่ง อี-ไอ-อี-ไอ-โอ"},
+    {en:"With a quack quack here, and a quack quack there",th:"มีเสียงกากกาๆ ที่นี่ กากกาๆ ที่นั่น"},
+   ],
+   vocab:[
+    {en:"Had a farm",th:"มีฟาร์ม",usage:'"Farm" is a noun — land where people grow crops and raise animals.',examples:["We visited a farm and saw cows.","The farmer wakes up very early.","My uncle grows rice on his farm."]},
+    {en:"Moo said the cow",th:"วัวร้องมู",usage:'"Cow" is a noun — a large farm animal that gives us milk.',examples:["The cow eats green grass all day.","We get fresh milk from a cow.","The farmer has ten cows."]},
+    {en:"Oink said the pig",th:"หมูร้องอ็อก",usage:'"Pig" is a noun — a farm animal that is actually very smart!',examples:["The pig rolls in the mud happily.","Pigs are smarter than most people think.","The pig oinks loudly."]},
+    {en:"Quack said the duck",th:"เป็ดร้องกาก",usage:'"Duck" is a noun — a bird that can walk, fly, AND swim!',examples:["The duck swims with her ducklings.","Ducks love to splash in water.","We fed the ducks at the park."]},
+   ]},
+
+  {id:"head-shoulders",title:"Head, Shoulders, Knees and Toes",emoji:"🙆",age:"3-5",
+   topics:["body","movement"],
+   search:"CoComelon Head Shoulders Knees and Toes",
+   lyrics:[
+    {en:"Head, shoulders, knees and toes, knees and toes",th:"หัว ไหล่ เข่า และนิ้วเท้า เข่าและนิ้วเท้า"},
+    {en:"Head, shoulders, knees and toes, knees and toes",th:"หัว ไหล่ เข่า และนิ้วเท้า เข่าและนิ้วเท้า"},
+    {en:"And eyes, and ears, and mouth, and nose",th:"และตา หู ปาก และจมูก"},
+    {en:"Head, shoulders, knees and toes, knees and toes",th:"หัว ไหล่ เข่า และนิ้วเท้า เข่าและนิ้วเท้า"},
+   ],
+   vocab:[
+    {en:"Touch your head",th:"แตะหัวของเธอ",usage:'"Head" is a noun — the top of your body where your brain and face are.',examples:["Wear a helmet to protect your head.","She nodded her head to say yes.","Use your head — think before you act!"]},
+    {en:"Shrug your shoulders",th:"ยักไหล่",usage:'"Shoulders" are the parts that connect your arms to your body.',examples:["He carried his sister on his shoulders.","I shrugged my shoulders.","Backpacks rest on your shoulders."]},
+    {en:"Bend your knees",th:"งอเข่า",usage:'"Knees" are the joints in the middle of your legs.',examples:["I fell and scraped my knee.","Bend your knees when you jump.","She sat hugging her knees."]},
+    {en:"Smell with your nose",th:"ดมด้วยจมูก",usage:'"Nose" is a noun — used to smell and breathe.',examples:["I smell flowers with my nose.","Blow your nose with a tissue.","The clown wore a big red nose."]},
+   ]},
+
+  {id:"happy",title:"If You're Happy and You Know It",emoji:"😊",age:"3-5",
+   topics:["movement","emotions"],
+   search:"CoComelon If Youre Happy and You Know It",
+   lyrics:[
+    {en:"If you're happy and you know it, clap your hands",th:"ถ้าเธอสุขและรู้ว่าสุข จงตบมือเลย"},
+    {en:"If you're happy and you know it, clap your hands",th:"ถ้าเธอสุขและรู้ว่าสุข จงตบมือเลย"},
+    {en:"If you're happy and you know it",th:"ถ้าเธอสุขและรู้ว่าสุข"},
+    {en:"Then your face will surely show it",th:"หน้าเธอก็จะแสดงออกมาแน่นอน"},
+    {en:"If you're happy and you know it, stomp your feet",th:"ถ้าเธอสุขและรู้ว่าสุข จงกระทืบเท้าเลย"},
+    {en:"If you're happy and you know it, shout hooray!",th:"ถ้าเธอสุขและรู้ว่าสุข จงร้องฮูร่า!"},
+   ],
+   vocab:[
+    {en:"Feel happy!",th:"รู้สึกมีความสุข!",usage:'"Happy" is an adjective — describing a feeling of joy.',examples:["I feel happy when I play with friends.","A wagging tail means the dog is happy.","Helping others makes me happy!"]},
+    {en:"Clap your hands",th:"ตบมือ",usage:'"Clap" is a verb — to hit your hands together to make a sound.',examples:["Clap your hands for the performer!","The audience clapped loudly.","Clap along to the rhythm!"]},
+    {en:"Stomp your feet",th:"กระทืบเท้า",usage:'"Stomp" is a verb — to step down hard with your foot.',examples:["Stomp your feet to the beat!","The elephant stomps through the jungle.","He stomped upstairs angrily."]},
+    {en:"Shout hooray!",th:"ตะโกนฮูร่า!",usage:'"Shout" is a verb — to speak very loudly.',examples:["Don\'t shout indoors — quiet voice please.","He shouted for help when lost.","Shout hooray when you win!"]},
+   ]},
+
+  {id:"down-jungle",title:"Down in the Jungle",emoji:"🦍",age:"3-5",
+   topics:["animals","movement","nature"],
+   search:"Super Simple Songs Down in the Jungle gorilla",
+   lyrics:[
+    {en:"Down in the jungle where nobody goes",th:"ลึกในป่าจังเกิ้ลที่ไม่มีใครไป"},
+    {en:"There's a great big gorilla washing his clothes",th:"มีกอริลลาตัวใหญ่กำลังซักผ้า"},
+    {en:"With a rub-a-dub here and a rub-a-dub there",th:"ถูๆ ตรงนี้ และถูๆ ตรงนั้น"},
+    {en:"That's the way he washes his clothes",th:"นั่นแหละวิธีที่เขาซักผ้า"},
+    {en:"Down in the jungle where nobody goes",th:"ลึกในป่าจังเกิ้ลที่ไม่มีใครไป"},
+    {en:"There's a great big gorilla combing his hair",th:"มีกอริลลาตัวใหญ่กำลังหวีผม"},
+    {en:"With a comb-a-comb here and a comb-a-comb there",th:"หวีๆ ตรงนี้ และหวีๆ ตรงนั้น"},
+    {en:"That's the way he combs his hair",th:"นั่นแหละวิธีที่เขาหวีผม"},
+    {en:"Down in the jungle where nobody goes",th:"ลึกในป่าจังเกิ้ลที่ไม่มีใครไป"},
+    {en:"There's a great big gorilla brushing his teeth",th:"มีกอริลลาตัวใหญ่กำลังแปรงฟัน"},
+    {en:"With a brush-a-brush here and a brush-a-brush there",th:"แปรงๆ ตรงนี้ และแปรงๆ ตรงนั้น"},
+    {en:"That's the way he brushes his teeth!",th:"นั่นแหละวิธีที่เขาแปรงฟัน!"},
+   ],
+   vocab:[
+    {en:"Deep in the jungle",th:"ลึกในป่าดงดิบ",usage:'"Jungle" is a noun — a thick tropical forest full of wild plants and animals.',examples:["Lions and monkeys live in the jungle.","The jungle is hot and humid.","We explored the jungle on our adventure!"]},
+    {en:"Great big gorilla",th:"กอริลลาตัวใหญ่",usage:'"Gorilla" is a noun — the largest primate, a very big strong ape from Africa.',examples:["The gorilla beats its chest to show strength.","Gorillas live in groups called troops.","Baby gorillas love to play!"]},
+    {en:"Rub it up!",th:"ถูๆ ขึ้น!",usage:'"Rub" is a verb — to move your hands back and forth over a surface to clean it.',examples:["Rub it up to get it clean!","She rubbed her hands together to warm up.","Rub the stain out with soap."]},
+    {en:"Wash his clothes",th:"ซักผ้าของเขา",usage:'"Wash" is a verb — to clean something with water and soap.',examples:["I wash my hands before every meal.","She washes her clothes on Sundays.","Don\'t forget to wash your face!"]},
+    {en:"Brush his teeth",th:"แปรงฟันของเขา",usage:'"Brush" is a verb — to clean by rubbing with a bristled tool.',examples:["Brush your teeth twice a day!","He brushes his hair every morning.","Brush brush brush — nice clean teeth!"]},
+   ]},
+
+  {id:"five-ducks",title:"Five Little Ducks",emoji:"🦆",age:"3-5",
+   topics:["animals","nature","numbers","family"],
+   search:"CoComelon Five Little Ducks nursery rhyme",
+   lyrics:[
+    {en:"Five little ducks went out one day",th:"เป็ดน้อยห้าตัวออกไปเที่ยว"},
+    {en:"Over the hills and far away",th:"ข้ามภูเขาและไกลออกไป"},
+    {en:"Mother duck said quack quack quack quack",th:"แม่เป็ดร้องกากกาๆ"},
+    {en:"But only four little ducks came back",th:"แต่มีเพียงสี่ตัวที่กลับมา"},
+    {en:"Sad mother duck said quack quack quack",th:"แม่เป็ดเศร้าร้องกากกาๆ"},
+    {en:"And all five little ducks came back!",th:"และเป็ดน้อยทั้งห้าตัวก็กลับมา!"},
+   ],
+   vocab:[
+    {en:"Five little ducks",th:"เป็ดน้อยห้าตัว",usage:'"Duck" is a noun — a bird that can walk, fly, AND swim.',examples:["The duck swims with her ducklings.","Ducks love to splash in water.","A baby duck is called a duckling."]},
+    {en:"Over the hill",th:"ข้ามเนินเขา",usage:'"Hill" is a noun — a raised area of land, smaller than a mountain.',examples:["We rolled down the grassy hill.","The house is on top of a hill.","Climb the hill for a great view!"]},
+    {en:"Far away",th:"ไกลออกไป",usage:'"Far" is an adjective — a great distance away.',examples:["The school is not far from our home.","Stars are very far away from Earth.","The ducks went far away!"]},
+    {en:"Mother duck is sad",th:"แม่เป็ดเศร้า",usage:'"Sad" is an adjective — a feeling of unhappiness.',examples:["She felt sad when her friend moved away.","The dog looked sad when left alone.","Mother duck is sad when ducks don\'t come back."]},
+   ]},
+
+  {id:"123",title:"One Two Three Four Five",emoji:"🔢",age:"3-5",
+   topics:["learning","numbers","animals","sea"],
+   search:"CoComelon One Two Three Four Five Once I Caught a Fish Alive",
+   lyrics:[
+    {en:"One, two, three, four, five",th:"หนึ่ง สอง สาม สี่ ห้า"},
+    {en:"Once I caught a fish alive",th:"ฉันเคยจับปลาได้มีชีวิต"},
+    {en:"Six, seven, eight, nine, ten",th:"หก เจ็ด แปด เก้า สิบ"},
+    {en:"Then I let it go again",th:"แล้วฉันก็ปล่อยมันไป"},
+    {en:"Why did you let it go?",th:"ทำไมเธอถึงปล่อยมันไป"},
+    {en:"Because it bit my finger so!",th:"เพราะมันกัดนิ้วของฉัน!"},
+    {en:"Which finger did it bite?",th:"นิ้วไหนที่มันกัด"},
+    {en:"This little finger on the right!",th:"นิ้วก้อยขวาของฉันนี่แหละ!"},
+   ],
+   vocab:[
+    {en:"Caught a fish!",th:"จับปลาได้!",usage:'"Caught" is the past tense of "catch" — to grab or capture something.',examples:["I caught a butterfly in the garden.","The goalkeeper caught the ball.","I caught a fish alive!"]},
+    {en:"Let it go",th:"ปล่อยมันไป",usage:'"Let go" is a phrase — to release something you are holding.',examples:["Let it go — release the butterfly!","He let go of the rope.","Then I let the fish go again."]},
+    {en:"Bit my finger!",th:"กัดนิ้วของฉัน!",usage:'"Bit" is the past tense of "bite" — to cut with your teeth.',examples:["The dog bit the postman\'s ankle.","She bit into the juicy apple.","The fish bit my finger — ouch!"]},
+    {en:"Count to ten",th:"นับถึงสิบ",usage:'"Count" is a verb — to say numbers in order.',examples:["Count to ten on your fingers.","Let\'s count together: one, two, three...","I can count all the way to one hundred!"]},
+   ]},
+
+  {id:"rain",title:"Rain Rain Go Away",emoji:"🌧️",age:"3-5",
+   topics:["nature","weather","family"],
+   search:"CoComelon Rain Rain Go Away nursery rhyme",
+   lyrics:[
+    {en:"Rain, rain, go away",th:"ฝน ฝน ไปเสียที"},
+    {en:"Come again another day",th:"แล้วค่อยกลับมาวันอื่น"},
+    {en:"Little children want to play",th:"เด็กน้อยอยากจะเล่น"},
+    {en:"Rain, rain, go away!",th:"ฝน ฝน ไปเสียที!"},
+    {en:"Mummy and Daddy want to play",th:"คุณพ่อคุณแม่ก็อยากจะเล่น"},
+    {en:"Come again on washing day",th:"กลับมาในวันซักผ้าก็ได้"},
+   ],
+   vocab:[
+    {en:"Rain go away!",th:"ฝนหายไปได้แล้ว!",usage:'"Rain" is a noun — water that falls from clouds.',examples:["I love jumping in puddles when it rains.","The rain washed the car clean.","Bring an umbrella when it rains."]},
+    {en:"Come back another day",th:"กลับมาวันอื่น",usage:'"Another" is an adjective — one more or a different one.',examples:["Can I have another cookie please?","Let\'s try another way to solve this.","Come again another day!"]},
+    {en:"Want to play!",th:"อยากจะเล่น!",usage:'"Play" is a verb — to do something fun or take part in a game.',examples:["Children love to play outside.","I play football every Saturday.","Let\'s play hide and seek!"]},
+    {en:"Sunny day",th:"วันที่แดดออก",usage:'"Sunny" is an adjective — bright with sunlight.',examples:["It\'s a sunny day — let\'s go outside!","I love sunny days at the beach.","On sunny days, flowers open up wide."]},
+   ]},
+
+  {id:"humpty",title:"Humpty Dumpty",emoji:"🥚",age:"3-5",
+   topics:["learning","adventure","body"],
+   search:"CoComelon Humpty Dumpty nursery rhyme",
+   lyrics:[
+    {en:"Humpty Dumpty sat on a wall",th:"ฮัมตี้ดัมตี้นั่งบนกำแพง"},
+    {en:"Humpty Dumpty had a great fall",th:"ฮัมตี้ดัมตี้ล้มลงมาอย่างหนัก"},
+    {en:"All the king's horses and all the king's men",th:"ม้าทั้งหมดและทหารทั้งหมดของกษัตริย์"},
+    {en:"Couldn't put Humpty together again",th:"ไม่สามารถนำฮัมตี้มารวมกันได้อีก"},
+   ],
+   vocab:[
+    {en:"Sat on a wall",th:"นั่งบนกำแพง",usage:'"Wall" is a noun — a vertical structure that separates spaces.',examples:["Don\'t climb on the wall — it\'s dangerous!","We painted the wall bright yellow.","The garden has a stone wall around it."]},
+    {en:"Had a great fall",th:"ล้มลงมาอย่างหนัก",usage:'"Fall" is a noun/verb — to drop down quickly to a lower place.',examples:["Be careful not to fall off your bike.","Leaves fall from trees in autumn.","She slipped and had a bad fall."]},
+    {en:"All the king's men",th:"ทหารทั้งหมดของกษัตริย์",usage:'"King" is a noun — the male ruler of a country.',examples:["The king wore a golden crown.","In the story, the king had a magic ring.","All the king\'s men tried to help!"]},
+    {en:"Put it together",th:"นำมารวมกัน",usage:'"Together" is an adverb — with each other, as one group.',examples:["We do everything together as a family.","Let\'s build the puzzle together.","Put all the pieces back together!"]},
+   ]},
+
+  // ── AGE 6-8 ──────────────────────────────────────────────────
+  {id:"sunshine",title:"You Are My Sunshine",emoji:"☀️",age:"6-8",
+   topics:["nature","family"],
+   search:"CoComelon You Are My Sunshine kids song",
+   lyrics:[
+    {en:"You are my sunshine, my only sunshine",th:"เธอคือแสงตะวันของฉัน แสงตะวันดวงเดียวของฉัน"},
+    {en:"You make me happy when skies are grey",th:"เธอทำให้ฉันมีความสุขยามท้องฟ้าครึ้ม"},
+    {en:"You'll never know dear, how much I love you",th:"เธอไม่มีวันรู้หรอกที่รัก ว่าฉันรักเธอมากแค่ไหน"},
+    {en:"Please don't take my sunshine away",th:"โปรดอย่าพรากแสงตะวันของฉันไป"},
+    {en:"I dreamed I held you in my arms",th:"ฉันฝันว่ากอดเธออยู่ในอ้อมแขน"},
+    {en:"When I awoke dear, I was mistaken",th:"เมื่อฉันตื่นขึ้นมา ฉันเข้าใจผิดไป"},
+   ],
+   vocab:[
+    {en:"You are my sunshine",th:"เธอคือแสงตะวันของฉัน",usage:'"Sunshine" is a noun — warm bright light from the sun, also a loving nickname.',examples:["I love playing outside in the sunshine.","Good morning, sunshine! — for someone you love.","The sunshine makes flowers bloom."]},
+    {en:"How I love you",th:"ฉันรักเธอมากเพียงใด",usage:'"Love" is a verb — to have a deep feeling of caring for someone.',examples:["I love my family with all my heart.","She loves reading adventure books.","Tell people you love them every day!"]},
+    {en:"Had a dream",th:"ฝันไป",usage:'"Dream" is a noun — images you see when sleeping, or a hope or goal.',examples:["I had a beautiful dream last night.","Dream big — nothing is impossible!","His dream is to become an astronaut."]},
+    {en:"When I awoke",th:"เมื่อฉันตื่นขึ้น",usage:'"Awoke" is the past tense of "awake" — when you stopped sleeping.',examples:["I awoke to the sound of birds singing.","She awoke early on her birthday.","He awoke from a wonderful dream."]},
+   ]},
+
+  {id:"five-monkeys",title:"Five Little Monkeys",emoji:"🐵",age:"6-8",
+   topics:["animals","movement","numbers"],
+   search:"CoComelon Five Little Monkeys Jumping on the Bed",
+   lyrics:[
+    {en:"Five little monkeys jumping on the bed",th:"ลิงน้อยห้าตัวกระโดดบนเตียง"},
+    {en:"One fell off and bumped his head",th:"ตัวหนึ่งตกลงมาและชนหัว"},
+    {en:"Mama called the doctor and the doctor said",th:"แม่โทรหาหมอ และหมอบอกว่า"},
+    {en:"No more monkeys jumping on the bed!",th:"ไม่มีลิงตัวไหนกระโดดบนเตียงอีกแล้ว!"},
+    {en:"Four little monkeys jumping on the bed...",th:"ลิงน้อยสี่ตัวกระโดดบนเตียง..."},
+    {en:"Put those monkeys straight to bed!",th:"ให้ลิงพวกนั้นเข้านอนซะที!"},
+   ],
+   vocab:[
+    {en:"Jump on the bed",th:"กระโดดบนเตียง",usage:'"Jump" is a verb — to push yourself up off the ground.',examples:["Jump as high as you can!","The frog jumped into the pond with a splash.","We love to jump rope at recess."]},
+    {en:"Bumped his head",th:"ชนหัว",usage:'"Bump" is a verb — to hit something accidentally.',examples:["I bumped my head on the shelf — ouch!","She bumped into a chair.","Be careful or you\'ll bump your head!"]},
+    {en:"Call the doctor!",th:"โทรหาหมอ!",usage:'"Doctor" is a noun — a person trained to help sick or injured people.',examples:["The doctor checked my sore throat.","Call the doctor if you have a fever.","I want to become a doctor one day."]},
+    {en:"No more jumping!",th:"ไม่กระโดดอีกแล้ว!",usage:'"More" is an adjective — a greater or additional amount.',examples:["Can I have more juice, please?","No more cookies for you!","The more you practice, the better you get."]},
+   ]},
+
+  {id:"bay",title:"Down by the Bay",emoji:"🌊",age:"6-8",
+   topics:["sea","nature","animals"],
+   search:"CoComelon Down by the Bay kids song",
+   lyrics:[
+    {en:"Down by the bay, where the watermelons grow",th:"ลงไปที่อ่าว ที่ที่แตงโมเจริญงอกงาม"},
+    {en:"Back to my home, I dare not go",th:"กลับบ้านของฉัน ฉันไม่กล้าไปเลย"},
+    {en:"Did you ever see a bear combing his hair?",th:"เคยเห็นหมีหวีผมไหม"},
+    {en:"Did you ever see a whale with a polka-dot tail?",th:"เคยเห็นปลาวาฬมีหางเป็นจุดๆ ไหม"},
+    {en:"Did you ever see a bee with a sunburned knee?",th:"เคยเห็นผึ้งมีเข่าไหม้แดดไหม"},
+    {en:"Down by the bay!",th:"ที่อ่าวนั่นแหละ!"},
+   ],
+   vocab:[
+    {en:"Down by the bay",th:"ลงไปที่อ่าว",usage:'"Bay" is a noun — a curved area of coastline where the sea comes in.',examples:["We swam in the calm shallow bay.","Fishing boats park in the bay.","The bay has beautiful clear blue water."]},
+    {en:"I dare not go",th:"ฉันไม่กล้าไป",usage:'"Dare" is a verb — to be brave enough to do something challenging.',examples:["Do you dare to jump into the cold pool?","I dare you to try the spicy food!","She dared to speak in front of the whole school."]},
+    {en:"See a whale!",th:"เห็นปลาวาฬ!",usage:'"Whale" is a noun — the largest animal on Earth, lives in the ocean.',examples:["The whale leapt out of the ocean!","Blue whales are the biggest animals ever.","Whales communicate with beautiful songs."]},
+    {en:"Watermelons grow",th:"แตงโมงอกงาม",usage:'"Grow" is a verb — to get bigger over time.',examples:["Watermelons grow on long vines.","You grow a little taller every year.","I grow tomatoes in my garden."]},
+   ]},
+
+  {id:"old-man",title:"This Old Man",emoji:"👴",age:"6-8",
+   topics:["learning","numbers"],
+   search:"CoComelon This Old Man Knick Knack Paddywhack",
+   lyrics:[
+    {en:"This old man, he played one",th:"ชายแก่คนนี้ เล่นเลขหนึ่ง"},
+    {en:"He played knick-knack on my drum",th:"เขาเคาะนิกแนคบนกลองของฉัน"},
+    {en:"With a knick-knack paddywhack, give the dog a bone",th:"นิกแนค แพ็ดดี้แว็ค ให้กระดูกหมาสักชิ้น"},
+    {en:"This old man came rolling home",th:"ชายแก่คนนี้กลิ้งกลับบ้าน"},
+    {en:"This old man, he played two — on my shoe",th:"ชายแก่เล่นเลขสอง บนรองเท้าของฉัน"},
+    {en:"This old man, he played four — on my door",th:"ชายแก่เล่นเลขสี่ บนประตูของฉัน"},
+   ],
+   vocab:[
+    {en:"Beat the drum",th:"ตีกลอง",usage:'"Drum" is a noun — a musical instrument you hit to make a beat.',examples:["He plays the drum in the school band.","Beat the drum — boom boom boom!","Drums are used in almost every type of music."]},
+    {en:"Give a bone",th:"ให้กระดูก",usage:'"Bone" is a noun — the hard material inside your body. Dogs love to chew bones!',examples:["Drink milk to keep your bones strong.","The dog buried its bone in the garden.","Give the dog a bone!"]},
+    {en:"This old man",th:"ชายแก่คนนี้",usage:'"Old" is an adjective — existing for a long time.',examples:["My grandpa is old but still very energetic.","This is an old tree — it\'s 200 years old!","Old books can teach us so much."]},
+    {en:"Roll back home",th:"กลิ้งกลับบ้าน",usage:'"Home" is a noun — where you live and feel safe and loved.',examples:["There\'s no place like home.","I go straight home after school.","Roll all the way home!"]},
+   ]},
+
+  {id:"mountain",title:"She'll Be Coming Round the Mountain",emoji:"🏔️",age:"6-8",
+   topics:["adventure","transport","movement"],
+   search:"CoComelon She ll Be Coming Round the Mountain kids song",
+   lyrics:[
+    {en:"She'll be coming round the mountain when she comes",th:"เธอจะมาอ้อมภูเขาเมื่อเธอมา"},
+    {en:"She'll be coming round the mountain when she comes",th:"เธอจะมาอ้อมภูเขาเมื่อเธอมา"},
+    {en:"She'll be riding six white horses when she comes",th:"เธอจะขี่ม้าขาวหกตัวเมื่อเธอมา"},
+    {en:"We'll all come out to greet her when she comes",th:"เราทุกคนจะออกมาต้อนรับเธอเมื่อเธอมา"},
+    {en:"We'll all have chicken and dumplings when she comes",th:"เราจะกินไก่และขนมจีบเมื่อเธอมา"},
+   ],
+   vocab:[
+    {en:"Round the mountain",th:"อ้อมภูเขา",usage:'"Mountain" is a noun — a very large hill, much taller than surrounding land.',examples:["We hiked to the top of the mountain.","The mountain is covered with snow.","She\'ll be coming round the mountain!"]},
+    {en:"Riding white horses",th:"ขี่ม้าขาว",usage:'"Riding" means sitting on and controlling a horse or vehicle.',examples:["She loves riding her bicycle.","We went horseback riding at the farm.","Riding white horses must be so fun!"]},
+    {en:"Come out to greet",th:"ออกมาต้อนรับ",usage:'"Greet" is a verb — to say hello or welcome someone.',examples:["We greeted our guests at the door.","Always greet people with a smile.","Come out to greet her when she arrives!"]},
+    {en:"She is coming!",th:"เธอกำลังมา!",usage:'"Coming" means moving toward a place.',examples:["Mom is coming home soon!","Spring is coming — the flowers are blooming.","She is coming round the mountain!"]},
+   ]},
+
+  {id:"together",title:"The More We Get Together",emoji:"👫",age:"6-8",
+   topics:["family","movement"],
+   search:"CoComelon The More We Get Together friends song",
+   lyrics:[
+    {en:"The more we get together, together, together",th:"ยิ่งเราอยู่ด้วยกัน ด้วยกัน ด้วยกัน"},
+    {en:"The more we get together, the happier we'll be",th:"ยิ่งเราอยู่ด้วยกัน เราก็ยิ่งมีความสุขมากขึ้น"},
+    {en:"For your friends are my friends",th:"เพราะเพื่อนของเธอก็คือเพื่อนของฉัน"},
+    {en:"And my friends are your friends",th:"และเพื่อนของฉันก็คือเพื่อนของเธอ"},
+    {en:"The more we get together, the happier we'll be",th:"ยิ่งเราอยู่ด้วยกัน เราก็ยิ่งมีความสุขมากขึ้น"},
+   ],
+   vocab:[
+    {en:"Get together",th:"มาอยู่ด้วยกัน",usage:'"Together" is an adverb — with each other, at the same time or place.',examples:["We do everything together as a family.","Let\'s build the puzzle together.","Get together with friends on weekends!"]},
+    {en:"Your friends",th:"เพื่อนของเธอ",usage:'"Friends" are people you like, trust, and enjoy spending time with.',examples:["My best friend walks to school with me.","Good friends support each other.","Your friends are my friends too!"]},
+    {en:"Happier we'll be",th:"เราจะมีความสุขมากขึ้น",usage:'"Happier" is the comparative form of "happy" — more happy.',examples:["I am happier when I am with my family.","Exercise makes people happier and healthier.","The more we get together, the happier we\'ll be!"]},
+    {en:"Share with friends",th:"แบ่งปันกับเพื่อน",usage:'"Share" is a verb — to give part of something to others.',examples:["Share your toys with your little sister.","We shared the pizza between four of us.","Good friends always share with each other."]},
+   ]},
+
+  {id:"ants",title:"The Ants Go Marching",emoji:"🐜",age:"6-8",
+   topics:["animals","movement","numbers"],
+   search:"CoComelon The Ants Go Marching One by One kids song",
+   lyrics:[
+    {en:"The ants go marching one by one, hurrah, hurrah",th:"มดเดินแถวทีละตัว ฮูร่า ฮูร่า"},
+    {en:"The little one stops to suck his thumb",th:"ตัวน้อยหยุดเพื่อดูดนิ้วโป้ง"},
+    {en:"And they all go marching down into the ground",th:"และพวกมันทั้งหมดเดินลงไปในดิน"},
+    {en:"To get out of the rain, boom boom boom",th:"เพื่อหลบฝน บูม บูม บูม"},
+    {en:"The ants go marching two by two, hurrah, hurrah",th:"มดเดินแถวทีละสอง ฮูร่า ฮูร่า"},
+    {en:"The little one stops to tie his shoe",th:"ตัวน้อยหยุดเพื่อผูกเชือกรองเท้า"},
+   ],
+   vocab:[
+    {en:"Ants marching",th:"มดเดินแถว",usage:'"Ants" are tiny hardworking insects that live in colonies.',examples:["Ants can carry 20 times their own weight.","We found ants marching to our sugar bowl.","An ant colony can have millions of members."]},
+    {en:"March one by one",th:"เดินแถวทีละตัว",usage:'"March" is a verb — to walk in a steady rhythmic way, like soldiers.',examples:["The band marches down the street.","March in a straight line!","The ants march in a long line to their nest."]},
+    {en:"Down in the ground",th:"ลงไปในดิน",usage:'"Ground" is a noun — the surface of the Earth under our feet.',examples:["Seeds are planted in the ground.","Ants make tunnels deep underground.","The ants go marching down into the ground."]},
+    {en:"Boom boom boom!",th:"บูม บูม บูม!",usage:'"Boom" is an interjection — a loud deep sound, like a drum or explosion.',examples:["Boom boom boom — hear the drums!","The fireworks went boom in the sky.","The thunder made a huge boom!"]},
+   ]},
+
+  {id:"bingo",title:"BINGO",emoji:"🐶",age:"6-8",
+   topics:["animals","learning","family"],
+   search:"CoComelon BINGO dog song B-I-N-G-O",
+   lyrics:[
+    {en:"There was a farmer who had a dog",th:"มีชาวนาคนหนึ่งมีสุนัขหนึ่งตัว"},
+    {en:"And Bingo was his name-o!",th:"และบิงโกคือชื่อของมัน!"},
+    {en:"B-I-N-G-O! B-I-N-G-O! B-I-N-G-O!",th:"บี-ไอ-เอ็น-จี-โอ! บี-ไอ-เอ็น-จี-โอ!"},
+    {en:"And Bingo was his name-o!",th:"และบิงโกคือชื่อของมัน!"},
+    {en:"Clap-I-N-G-O! Clap-I-N-G-O!",th:"(ตบมือ)-ไอ-เอ็น-จี-โอ!"},
+    {en:"And Bingo was his name-o!",th:"และบิงโกคือชื่อของมัน!"},
+   ],
+   vocab:[
+    {en:"Farmer's dog",th:"สุนัขของชาวนา",usage:'"Farmer" is a noun — a person who works on a farm, growing food and raising animals.',examples:["The farmer wakes up before sunrise.","Farmers grow the vegetables we eat.","The farmer\'s dog watches over the animals."]},
+    {en:"Had a dog",th:"มีสุนัขหนึ่งตัว",usage:'"Dog" is a noun — one of the most popular pets. A baby dog is called a puppy.',examples:["My dog wags its tail when I come home.","Dogs are called man\'s best friend.","I walk my dog around the park every evening."]},
+    {en:"What's his name?",th:"ชื่อของมันคืออะไร?",usage:'"Name" is a noun — what someone or something is called.',examples:["My name is Nan. What is your name?","The dog\'s name is Bingo.","Please write your name at the top of the paper."]},
+    {en:"Spell it out!",th:"สะกดออกมา!",usage:'"Spell" is a verb — to say or write the letters of a word in order.',examples:["Can you spell your name for me?","B-I-N-G-O — that is how you spell Bingo!","Practice spelling new words every day."]},
+   ]},
+];
+
+// ── TOPIC CONFIG ────────────────────────────────────────────────
+const TOPICS = [
+  {key:"all",label:"⭐ All"},
+  {key:"animals",label:"🐾 Animals"},
+  {key:"sea",label:"🌊 Sea"},
+  {key:"nature",label:"🌿 Nature"},
+  {key:"space",label:"🚀 Space"},
+  {key:"transport",label:"🚌 Transport"},
+  {key:"family",label:"👨‍👩‍👧 Family"},
+  {key:"learning",label:"📚 Learning"},
+  {key:"movement",label:"🏃 Action"},
+  {key:"numbers",label:"🔢 Numbers"},
+];
+
+// ── YOUTUBE CHANNELS ────────────────────────────────────────────
+const CHANNELS = [
+  {key:'cocomelon',  name:'CoComelon',              emoji:'🎵', sub:'Official CoComelon channel',        on:true},
+  {key:'lulukids',   name:'Lulu Kids',               emoji:'🎀', sub:'Luli Kids – Nursery Rhymes & Songs', on:true},
+  {key:'supersimple',name:'Super Simple Songs',      emoji:'🌟', sub:'Super Simple Songs – Kids Songs',   on:true},
+  {key:'vicky',      name:'Sing and Learn with Vicky',emoji:'🎤', sub:'Sing and Learn with Vicky',        on:false},
+];
+let channelSettings = {cocomelon:true, lulukids:true, supersimple:true, vicky:false};
+
+// ── APP STATE ────────────────────────────────────────────────────
+let view = 'age';        // 'age' | 'topic' | 'my'
+let activeAge = '0-2';
+let activeTopic = 'all';
+let searchQuery = '';
+let currentSong = null;
+let customVideoId = null;
+let favorites = new Set();
+let myList = new Set();   // songs added via ➕ button
+let customDB = [];        // user-added songs
+let newSongAge = '3-5';
+let mochiWord = null;
+let mochiExercise = 0; // 0=sentence 1=choice
+let mochiAttempts = 0;
+
+function getAllSongs() { return [...DB, ...customDB]; }
+
+// ── INIT ─────────────────────────────────────────────────────────
+buildCatTabs();
+renderGrid();
+
+// ── VIEW TOGGLE ──────────────────────────────────────────────────
+function setView(v, btn) {
+  view = v;
+  document.querySelectorAll('.vt-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.vt-btn-my').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildCatTabs();
+  renderGrid();
+}
+
+function buildCatTabs() {
+  const container = document.getElementById('catTabs');
+  if (view === 'my') {
+    container.innerHTML = '';
+    return;
+  }
+  if (view === 'age') {
+    container.innerHTML = ['0-2','3-5','6-8'].map(a =>
+      `<button class="cat-tab ${activeAge===a?'active':''}" onclick="setAge('${a}',this)">${a==='0-2'?'👶':''}${a==='3-5'?'🧒':''}${a==='6-8'?'🎒':''} ${a}</button>`
+    ).join('');
+  } else {
+    container.innerHTML = TOPICS.map(t =>
+      `<button class="cat-tab ${activeTopic===t.key?'active':''}" onclick="setTopic('${t.key}',this)">${t.label}</button>`
+    ).join('');
+  }
+}
+
+function setAge(a, btn) {
+  activeAge = a;
+  document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGrid();
+}
+
+function setTopic(t, btn) {
+  activeTopic = t;
+  document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGrid();
+}
+
+// ── SEARCH ───────────────────────────────────────────────────────
+function doHomeSearch(val) {
+  searchQuery = val.trim().toLowerCase();
+  document.getElementById('hsClear').style.display = val ? 'block' : 'none';
+  renderGrid();
+}
+
+function clearSearch() {
+  document.getElementById('homeSearch').value = '';
+  searchQuery = '';
+  document.getElementById('hsClear').style.display = 'none';
+  document.getElementById('ytSearchArea').style.display = 'none';
+  clearTimeout(ytSearchTimer);
+  renderGrid();
+}
+
+function getFirstChannel() {
+  const ch = CHANNELS.find(c => channelSettings[c.key]);
+  return ch ? ch.name : 'CoComelon';
+}
+
+// ── RENDER GRID ──────────────────────────────────────────────────
+function renderGrid() {
+  const grid = document.getElementById('songGrid');
+  const noRes = document.getElementById('noResults');
+  noRes.style.display = 'none';
+
+  // ── Search always overrides the current view ──────────────────
+  if (searchQuery) {
+    const songs = getAllSongs().filter(s =>
+      s.title.toLowerCase().includes(searchQuery) ||
+      s.topics.some(t => t.includes(searchQuery))
+    );
+    if (songs.length === 0) {
+      grid.innerHTML = '';
+      noRes.style.display = 'none';
+      triggerYouTubeSearch(searchQuery);
+      return;
+    }
+    document.getElementById('ytSearchArea').style.display = 'none';
+    const groups = {'0-2':[],'3-5':[],'6-8':[]};
+    songs.forEach(s => groups[s.age].push(s));
+    const ageLabels = {'0-2':'👶 Ages 0–2','3-5':'🧒 Ages 3–5','6-8':'🎒 Ages 6–8'};
+    grid.innerHTML = Object.entries(groups).filter(([,v]) => v.length > 0).map(([age, arr]) =>
+      `<div class="grid-label">${ageLabels[age]}</div>` + arr.map(s => songCard(s, true)).join('')
+    ).join('');
+    return;
+  }
+
+  document.getElementById('ytSearchArea').style.display = 'none';
+
+  // ── My Songs view ──────────────────────────────────────────────
+  if (view === 'my') {
+    const songs = getAllSongs().filter(s => myList.has(s.id));
+    if (songs.length === 0) {
+      grid.innerHTML = `<div class="empty-mylist">
+        <div class="big-icon">⭐</div>
+        <h3>My Songs ยังว่างอยู่</h3>
+        <p>ค้นหาเพลงแล้วกด <strong>➕ Add</strong> เพื่อเพิ่มเพลงที่ชอบไว้ที่นี่<br>
+        <em style="color:#bbb">Search for a song then tap ➕ Add to save it here</em></p>
+      </div>`;
+    } else {
+      grid.innerHTML = songs.map(s => songCard(s, false)).join('');
+    }
+    return;
+  }
+
+  // ── Normal Age / Topic view ────────────────────────────────────
+  let songs = getAllSongs();
+  if (view === 'age') {
+    songs = songs.filter(s => s.age === activeAge);
+  } else if (view === 'topic' && activeTopic !== 'all') {
+    songs = songs.filter(s => s.topics.includes(activeTopic));
+  }
+
+  if (songs.length === 0) {
+    grid.innerHTML = '';
+    noRes.style.display = 'block';
+    return;
+  }
+
+  if (view === 'topic') {
+    const groups = {'0-2':[],'3-5':[],'6-8':[]};
+    songs.forEach(s => groups[s.age].push(s));
+    const ageLabels = {'0-2':'👶 Ages 0–2','3-5':'🧒 Ages 3–5','6-8':'🎒 Ages 6–8'};
+    grid.innerHTML = Object.entries(groups).filter(([,v]) => v.length > 0).map(([age, arr]) =>
+      `<div class="grid-label">${ageLabels[age]}</div>` + arr.map(s => songCard(s, false)).join('')
+    ).join('');
+  } else {
+    grid.innerHTML = songs.map(s => songCard(s, false)).join('');
+  }
+}
+
+function songCard(s, showAdd) {
+  const isFav = favorites.has(s.id);
+  const isAdded = myList.has(s.id);
+  const topicLabels = s.topics.map(t => {
+    const found = TOPICS.find(x => x.key === t);
+    return found ? `<span class="song-tag">${found.label}</span>` : '';
+  }).join('');
+  const addBtnHtml = showAdd
+    ? `<button class="add-btn ${isAdded?'added':''}" onclick="addToMyList(event,'${s.id}')">${isAdded?'✓ Added':'➕ Add'}</button>`
+    : '';
+  return `<div class="song-card" onclick="openSong('${s.id}')">
+    <span class="song-emoji">${s.emoji}</span>
+    <div class="song-info">
+      <div class="song-title">${s.title}</div>
+      <div class="song-tags">${topicLabels}</div>
+    </div>
+    ${addBtnHtml}
+    <button class="fav-btn ${isFav?'active':''}" onclick="toggleFav(event,'${s.id}')">${isFav?'❤️':'🤍'}</button>
+  </div>`;
+}
+
+function addToMyList(e, id) {
+  e.stopPropagation();
+  myList.add(id);
+  updateMyBadge();
+  renderGrid();
+}
+
+function updateMyBadge() {
+  const badge = document.getElementById('myBadge');
+  if (!badge) return;
+  badge.textContent = myList.size;
+  badge.style.display = myList.size > 0 ? 'inline-block' : 'none';
+}
+
+function toggleFav(e, id) {
+  e.stopPropagation();
+  if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
+  renderGrid();
+}
+
+// ── OPEN SONG ────────────────────────────────────────────────────
+function openSong(id) {
+  const song = getAllSongs().find(s => s.id === id);
+  if (!song) return;
+  currentSong = song;
+  customVideoId = null;
+  document.getElementById('modalTitle').textContent = `${song.emoji} ${song.title}`;
+  document.getElementById('psInput').value = '';
+  // Thumbnail
+  document.getElementById('thumbBg').textContent = song.emoji;
+  const img = document.getElementById('videoThumb');
+  img.style.display = 'none';
+  img.onerror = () => { img.style.display = 'none'; };
+  img.onload = () => { img.style.display = 'block'; };
+  // Load thumbnail: custom songs use their saved videoId directly
+  if (song.videoId) {
+    img.src = `https://img.youtube.com/vi/${song.videoId}/hqdefault.jpg`;
+  } else {
+    img.src = '';
+  }
+  // Build panels
+  buildLyrics(song);
+  buildVocab(song);
+  buildBot(song);
+  switchTab('lyrics');
+  document.getElementById('songModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function openYouTube() {
+  if (customVideoId) {
+    window.open(`https://www.youtube.com/watch?v=${customVideoId}`, '_blank');
+  } else if (currentSong && currentSong.videoId) {
+    window.open(`https://www.youtube.com/watch?v=${currentSong.videoId}`, '_blank');
+  } else {
+    const title = currentSong ? currentSong.title : '';
+    const q = (currentSong && currentSong.search) ? currentSong.search : `${getFirstChannel()} ${title}`;
+    window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=EgIQAQ%3D%3D`, '_blank');
+  }
+}
+
+function doParentSearch() {
+  const val = document.getElementById('psInput').value.trim();
+  if (!val) return;
+  const m = val.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
+  const idOnly = !m && val.match(/^[A-Za-z0-9_-]{11}$/);
+  if (m || idOnly) {
+    customVideoId = m ? m[1] : val;
+    const img = document.getElementById('videoThumb');
+    img.onload = () => { img.style.display = 'block'; };
+    img.onerror = () => { img.style.display = 'none'; };
+    img.src = `https://img.youtube.com/vi/${customVideoId}/hqdefault.jpg`;
+    document.getElementById('psInput').value = '';
+  } else {
+    alert('กรุณาวาง YouTube URL ที่ถูกต้อง\nPlease paste a valid YouTube URL.');
+  }
+}
+
+function closeModal() {
+  document.getElementById('songModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── LYRICS PANEL ─────────────────────────────────────────────────
+function buildLyrics(song) {
+  const panel = document.getElementById('lyricsPanel');
+  panel.innerHTML = song.lyrics.map(line => {
+    const enHtml = line.en.split(/(\b)/).map(part => {
+      const k = part.replace(/[^a-zA-Z]/g,'').toLowerCase();
+      if (k && WORD_DICT[k]) return `<span class="cw" onclick="cwClick('${k}',this)">${part}</span>`;
+      return part;
+    }).join('');
+    return `<div class="lyric-line" onclick="hlLine(this,event)">
+      <div class="lyric-en">${enHtml}</div>
+      <div class="lyric-th">${line.th}</div>
+    </div>`;
+  }).join('');
+}
+
+function hlLine(el, e) {
+  if (e.target.classList.contains('cw')) return;
+  document.querySelectorAll('.lyric-line').forEach(l => l.classList.remove('hl'));
+  el.classList.add('hl');
+}
+
+function cwClick(key, el) {
+  document.querySelectorAll('.cw').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  const d = WORD_DICT[key];
+  if (!d) return;
+  // Find in song vocab first
+  const sv = currentSong && currentSong.vocab.find(v => v.en.toLowerCase() === key);
+  switchTab('vocab');
+  document.querySelectorAll('.wchip').forEach(c => c.classList.toggle('sel', c.dataset.key === key));
+  showTeacher(sv || d.en, sv ? sv.th : d.th, sv ? sv.usage : d.usage, sv ? sv.examples : d.examples);
+}
+
+// ── VOCAB PANEL ──────────────────────────────────────────────────
+function buildVocab(song) {
+  const panel = document.getElementById('vocabPanel');
+  if (!song.vocab || song.vocab.length === 0) {
+    panel.innerHTML = `<div style="text-align:center;padding:30px 20px;color:#aaa">
+      <div style="font-size:40px;margin-bottom:10px">👩‍🏫</div>
+      <p style="font-size:13px">ยังไม่มีคำศัพท์สำหรับเพลงนี้<br><em>No vocabulary added yet</em></p>
+    </div>`;
+    return;
+  }
+  panel.innerHTML = `
+    <div class="teacher-card" id="teacherCard">
+      <div class="tc-ph"><span>👩‍🏫</span>แตะคำศัพท์เพื่อเรียนรู้<br><small>Tap any word card below to learn</small></div>
+    </div>
+    <p class="words-hint">คำศัพท์ในเพลงนี้ • Song Vocabulary</p>
+    <div class="words-grid">${song.vocab.map(v =>
+      `<div class="wchip" data-key="${v.en.toLowerCase()}" onclick="vocabClick(this,'${v.en.toLowerCase()}')">
+        <div class="wc-en">${v.en}</div>
+        <div class="wc-th">${v.th.split('/')[0].trim()}</div>
+      </div>`
+    ).join('')}</div>`;
+}
+
+function vocabClick(chip, key) {
+  document.querySelectorAll('.wchip').forEach(c => c.classList.remove('sel'));
+  chip.classList.add('sel');
+  const v = currentSong.vocab.find(x => x.en.toLowerCase() === key);
+  if (v) showTeacher(v.en, v.th, v.usage, v.examples);
+}
+
+function showTeacher(en, th, usage, examples) {
+  const card = document.getElementById('teacherCard');
+  if (!card) return;
+  const exs = (Array.isArray(examples) ? examples : []).filter(e => e && e.trim());
+  card.innerHTML = `
+    <div class="tc-word">📖 ${typeof en === 'string' ? en : en}</div>
+    <div class="tc-th">${th}</div>
+    <div class="tc-div"></div>
+    <div class="tc-lbl">👩‍🏫 วิธีใช้ • How to use</div>
+    <div class="tc-use">${usage||''}</div>
+    ${exs.length ? `<div class="tc-exs">${exs.map((e,i)=>`<div class="tc-ex"><b>${i+1}.</b>"${e}"</div>`).join('')}</div>` : ''}`;
+  card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── SPEECH ENGINE ─────────────────────────────────────────────────
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let isListening  = false;
+
+function speakText(text) {
+  if (!window.speechSynthesis) return;
+  const plain = text.replace(/<[^>]*>/g,'').replace(/&[^;]+;/g,'');
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(plain);
+  u.lang = 'en-US'; u.rate = 0.88; u.pitch = 1.1;
+  window.speechSynthesis.speak(u);
+}
+
+function initRecognition() {
+  if (!SR) return false;
+  recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.onresult = e => {
+    const t = Array.from(e.results).map(r => r[0].transcript).join('');
+    const tr = document.getElementById('voiceTranscript');
+    if (tr) tr.textContent = t;
+    if (e.results[e.results.length-1].isFinal) {
+      stopListening();
+      processVoiceAnswer(t);
+    }
+  };
+  recognition.onerror = e => {
+    stopListening();
+    if (e.error === 'not-allowed') {
+      addBotMsg('🚫 กรุณาอนุญาตการใช้ไมค์ในเบราว์เซอร์<br><small>Please allow microphone access</small>');
+    } else if (e.error !== 'no-speech') {
+      addBotMsg('โมจิฟังไม่ชัด 🎤 ลองพูดอีกครั้งนะ!');
+    }
+  };
+  recognition.onend = () => { isListening = false; refreshMicBtn(); };
+  return true;
+}
+
+function toggleListening() {
+  if (!mochiWord) { addBotMsg('เลือกคำศัพท์ที่อยากฝึกก่อนนะ 🐻'); return; }
+  if (isListening) { stopListening(); return; }
+  if (!recognition && !initRecognition()) {
+    addBotMsg(`🚫 เบราว์เซอร์นี้ยังไม่รองรับการพูด<br><small>Try Chrome or Safari on iOS 15+</small>`);
+    return;
+  }
+  isListening = true;
+  refreshMicBtn();
+  const tr = document.getElementById('voiceTranscript');
+  if (tr) tr.textContent = '🎤 กำลังฟัง... (listening)';
+  try { recognition.start(); } catch(e) { isListening = false; refreshMicBtn(); }
+}
+
+function stopListening() {
+  isListening = false;
+  refreshMicBtn();
+  try { if (recognition) recognition.stop(); } catch(e) {}
+}
+
+function refreshMicBtn() {
+  const btn = document.getElementById('micBtn');
+  if (!btn) return;
+  if (isListening) {
+    btn.classList.add('listening');
+    btn.querySelector('.mic-label').textContent = 'กำลังฟัง...';
+  } else {
+    btn.classList.remove('listening');
+    btn.querySelector('.mic-label').textContent = 'กดพูด';
+  }
+}
+
+function processVoiceAnswer(transcript) {
+  addKidMsg(transcript);
+  const tr = document.getElementById('voiceTranscript');
+  if (tr) tr.textContent = '';
+  const found = transcript.toLowerCase().includes(mochiWord.en.toLowerCase());
+  setTimeout(() => {
+    if (found) {
+      const msg = randomCorrect() + ` เยี่ยมมาก! ใช้คำว่า <strong>${mochiWord.en}</strong> ได้เลย! 🌟`;
+      addBotMsg(msg); speakText(msg.replace(/<[^>]*>/g,''));
+      mochiAttempts = 0;
+      setTimeout(() => {
+        const m2 = 'เก่งมากเลย! เลือกคำใหม่ หรือลองพูดประโยคใหม่อีกครั้งได้เลย 🎯';
+        addBotMsg(m2); speakText(m2);
+      }, 1200);
+    } else {
+      mochiAttempts++;
+      let msg = mochiAttempts >= 2
+        ? `ไม่เป็นไรนะ! 💪 ลองดูตัวอย่าง: "${mochiWord.examples[0]}"`
+        : `เกือบแล้ว! 😊 อย่าลืมใส่คำว่า ${mochiWord.en} ในประโยคด้วยนะ!`;
+      addBotMsg(msg); speakText(msg.replace(/<[^>]*>/g,''));
+    }
+  }, 300);
+}
+
+// ── MOCHI BOT ────────────────────────────────────────────────────
+function buildBot(song) {
+  const panel = document.getElementById('botPanel');
+  if (!song.vocab || song.vocab.length === 0) {
+    panel.innerHTML = `<div style="text-align:center;padding:30px 20px;color:#aaa">
+      <div style="font-size:40px;margin-bottom:10px">🐻</div>
+      <p style="font-size:13px">ยังไม่มีคำศัพท์สำหรับฝึกกับโมจิ<br><em>No vocabulary to practice yet</em></p>
+    </div>`;
+    return;
+  }
+  const hasSR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  panel.innerHTML = `
+    <div class="mochi-header">
+      <div class="mochi-avatar">🐻</div>
+      <div class="mochi-info">
+        <h3>โมจิ • Mochi</h3>
+        <p>ฝึกพูดภาษาอังกฤษ • Speak &amp; Listen practice!</p>
+      </div>
+    </div>
+    <div class="mochi-word-selector">
+      <div class="mochi-ws-label">เลือกวลีที่อยากฝึก • Pick a phrase:</div>
+      <div class="mochi-chips">${song.vocab.map(v =>
+        `<button class="mochi-chip" onclick="mochiStart('${v.en.toLowerCase()}')">${v.en}</button>`
+      ).join('')}</div>
+    </div>
+    <div class="chat-area" id="chatArea">
+      <div class="mochi-idle"><span>🐻</span>แตะคำศัพท์ด้านบนเพื่อเริ่มฝึก!<br>Tap a word above to start!</div>
+    </div>
+    ${hasSR ? `
+    <div class="voice-area">
+      <div id="voiceTranscript" class="voice-transcript">เลือกคำแล้วกดไมค์เพื่อพูด<br><small>Choose a word, then press the mic</small></div>
+      <button class="mic-btn" id="micBtn" onclick="toggleListening()">
+        <span class="mic-icon">🎤</span>
+        <span class="mic-label">กดพูด</span>
+      </button>
+      <div class="voice-hint">พูดประโยคภาษาอังกฤษโดยใช้วลีที่เลือก<br>Say a sentence using the chosen phrase</div>
+    </div>` : `
+    <div class="voice-no-support">
+      🎤 เบราว์เซอร์นี้ไม่รองรับการพูด<br>
+      <small>ลองใช้ Chrome หรือ Safari บน iOS 15+<br>
+      <a href="https://caniuse.com/speech-recognition" target="_blank">Check browser support</a></small>
+    </div>`}`;
+  // Stop any leftover listening when rebuilding
+  stopListening();
+}
+
+function mochiStart(wordKey) {
+  mochiWord = currentSong.vocab.find(v => v.en.toLowerCase() === wordKey);
+  if (!mochiWord) return;
+  mochiAttempts = 0;
+  document.querySelectorAll('.mochi-chip').forEach(c =>
+    c.classList.toggle('active', c.textContent.toLowerCase() === wordKey));
+  stopListening();
+  const chat = document.getElementById('chatArea');
+  chat.innerHTML = '';
+  const greet = `สวัสดี! ฉันคือโมจิ 🐻 วันนี้เราฝึกวลีว่า "${mochiWord.en}" แปลว่า ${mochiWord.th} กันนะ!`;
+  addBotMsg(greet); speakText(greet);
+  setTimeout(() => {
+    const inst = `กดปุ่มไมค์แล้วพูดประโยคโดยใช้วลี "${mochiWord.en}" ได้เลยนะ! 🎤`;
+    addBotMsg(inst); speakText(inst);
+    const tr = document.getElementById('voiceTranscript');
+    if (tr) tr.textContent = `พูดประโยคที่มีวลี "${mochiWord.en}"`;
+  }, 800);
+}
+
+function addBotMsg(html) {
+  const chat = document.getElementById('chatArea');
+  if (!chat) return;
+  const div = document.createElement('div');
+  div.className = 'chat-msg bot';
+  div.innerHTML = `<div class="chat-avatar">🐻</div><div class="chat-bubble">${html}</div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addKidMsg(text) {
+  const chat = document.getElementById('chatArea');
+  if (!chat) return;
+  const div = document.createElement('div');
+  div.className = 'chat-msg kid';
+  div.innerHTML = `<div class="chat-bubble">${text}</div><div class="chat-avatar">🧒</div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function showMochiChoice() {
+  if (!mochiWord) return;
+  const correct = mochiWord.th.split('/')[0].trim();
+  const wrongs = ['กิน','นอน','บิน','เล่น','ร้อง','วาด','ว่ายน้ำ','หัวเราะ','กระโดด','อ่าน'].filter(w => w !== correct);
+  const choices = [correct, wrongs[0], wrongs[1]].sort(() => Math.random() - 0.5);
+  const chat = document.getElementById('chatArea');
+  const div = document.createElement('div');
+  div.className = 'chat-msg bot';
+  const q = `คำว่า "${mochiWord.en}" แปลว่าอะไรนะ?`;
+  div.innerHTML = `<div class="chat-avatar">🐻</div><div class="chat-bubble">
+    ${q} 🤔<br><em>What does "${mochiWord.en}" mean?</em>
+    <div class="mochi-choices">${choices.map(c =>
+      `<button class="mochi-choice" onclick="checkChoice(this,'${c}','${correct}')">${c}</button>`
+    ).join('')}</div>
+  </div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  speakText(q);
+}
+
+function checkChoice(btn, chosen, correct) {
+  btn.parentElement.querySelectorAll('.mochi-choice').forEach(b => b.disabled = true);
+  if (chosen === correct) {
+    btn.classList.add('correct-ans');
+    const msg = randomCorrect() + ` "${mochiWord.en}" แปลว่า ${correct} ถูกต้องมาก! 🌟`;
+    addBotMsg(msg); speakText(msg.replace(/<[^>]*>/g,''));
+  } else {
+    btn.classList.add('wrong-ans');
+    btn.parentElement.querySelectorAll('.mochi-choice').forEach(b => { if (b.textContent===correct) b.classList.add('correct-ans'); });
+    const msg = `ไม่เป็นไรนะ! 💪 คำตอบที่ถูกคือ "${correct}" ลองฝึกต่อไปนะ!`;
+    addBotMsg(msg); speakText(msg);
+  }
+  setTimeout(() => {
+    const ex = `ตัวอย่างประโยค: "${mochiWord.examples[0]}" — กดไมค์แล้วลองพูดดูนะ! 🎤`;
+    addBotMsg(ex); speakText(ex.replace(/<[^>]*>/g,''));
+  }, 1000);
+}
+
+function randomCorrect() {
+  const msgs = ['เก่งมากเลย!🎉','ถูกต้อง!⭐','ยอดเยี่ยม!🌈','สุดยอด!🏆','โมจิภูมิใจมาก!🐻'];
+  return msgs[Math.floor(Math.random() * msgs.length)];
+}
+
+// ── YOUTUBE AUTO-SEARCH ──────────────────────────────────────────
+let ytSearchTimer = null;
+let ytHardTimer  = null;
+
+function ytErrorHTML(query) {
+  const ch = getFirstChannel();
+  return `<div class="yta-wrap"><div class="yta-error">
+    <p>⚠️ ค้นหาอัตโนมัติไม่สำเร็จ<br><small>Auto-search timed out — open YouTube directly</small></p>
+    <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(ch+' '+query)}&sp=EgIQAQ%3D%3D"
+       target="_blank" class="yt-fallback-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M23.5 6.2c-.3-1-1-1.8-2-2C19.9 4 12 4 12 4s-7.9 0-9.5.3c-1 .2-1.7 1-2 2C0 7.8 0 12 0 12s0 4.2.5 5.8c.3 1 1 1.8 2 2C4.1 20 12 20 12 20s7.9 0 9.5-.3c1-.2 1.7-1 2-2C24 16.2 24 12 24 12s0-4.2-.5-5.8zM9.7 15.5V8.5l6.4 3.5-6.4 3.5z"/></svg>
+      ค้นหาบน YouTube ↗
+    </a>
+  </div></div>`;
+}
+
+function triggerYouTubeSearch(query) {
+  if (!query) return;
+  const yta = document.getElementById('ytSearchArea');
+  const ch = getFirstChannel();
+  yta.style.display = 'block';
+  yta.innerHTML = `<div class="yta-wrap">
+    <div class="yta-heading">📺 กำลังค้นหาบน YouTube...</div>
+    <div class="yta-loading">
+      <span class="yta-spinner">🔄</span>
+      <p>ค้นหา "<strong>${query}</strong>"<br>บนช่อง <strong>${ch}</strong>...</p>
+    </div>
+  </div>`;
+  clearTimeout(ytSearchTimer);
+  clearTimeout(ytHardTimer);
+  ytSearchTimer = setTimeout(() => fetchYouTubeResults(query), 700);
+  // Hard timeout — if still spinning after 9s, show error
+  ytHardTimer = setTimeout(() => {
+    const el = document.getElementById('ytSearchArea');
+    if (el && el.innerHTML.includes('yta-spinner')) el.innerHTML = ytErrorHTML(query);
+  }, 9000);
+}
+
+async function fetchYouTubeResults(query) {
+  const ch = getFirstChannel();
+  const searchQ = `${ch} ${query}`;
+  try {
+    const proxyUrl = 'https://api.allorigins.win/get?url=' +
+      encodeURIComponent('https://www.youtube.com/results?search_query=' +
+        encodeURIComponent(searchQ) + '&sp=EgIQAQ%3D%3D');
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(proxyUrl, {signal: controller.signal});
+    clearTimeout(tid);
+    clearTimeout(ytHardTimer);
+    if (!res.ok) throw new Error('proxy error');
+    const data = await res.json();
+    const html = data.contents || '';
+
+    // Extract ytInitialData JSON
+    const marker = 'var ytInitialData = ';
+    const si = html.indexOf(marker);
+    if (si === -1) throw new Error('no data');
+    let depth = 0, jsonEnd = -1;
+    const start = si + marker.length;
+    const limit = Math.min(html.length, start + 600000);
+    for (let i = start; i < limit; i++) {
+      if (html[i] === '{') depth++;
+      else if (html[i] === '}') { depth--; if (depth === 0) { jsonEnd = i; break; } }
+    }
+    if (jsonEnd === -1) throw new Error('parse fail');
+    const ytd = JSON.parse(html.substring(start, jsonEnd + 1));
+
+    const items = (ytd?.contents?.twoColumnSearchResultsRenderer
+      ?.primaryContents?.sectionListRenderer?.contents || [])
+      .flatMap(c => c?.itemSectionRenderer?.contents || []);
+
+    const videos = items.filter(c => c.videoRenderer).slice(0, 6).map(c => {
+      const v = c.videoRenderer;
+      return {
+        videoId:  v.videoId,
+        title:    v.title?.runs?.[0]?.text || v.title?.simpleText || 'Unknown',
+        channel:  v.ownerText?.runs?.[0]?.text || v.shortBylineText?.runs?.[0]?.text || '',
+        duration: v.lengthText?.simpleText || ''
+      };
+    });
+
+    if (videos.length === 0) throw new Error('no videos');
+    renderYTResults(videos, query, ch);
+  } catch(e) {
+    clearTimeout(ytHardTimer);
+    const el = document.getElementById('ytSearchArea');
+    if (el) el.innerHTML = ytErrorHTML(query);
+  }
+}
+
+function renderYTResults(videos, query, ch) {
+  const yta = document.getElementById('ytSearchArea');
+  yta.innerHTML = `<div class="yta-wrap">
+    <div class="yta-heading">📺 ผลจาก YouTube · ${ch}</div>
+    ${videos.map((v, i) => `
+    <div class="yta-card" id="ytcard-${i}">
+      <div class="yta-card-top">
+        <div class="yta-thumb-wrap" onclick="window.open('https://www.youtube.com/watch?v=${v.videoId}','_blank')">
+          <img src="https://img.youtube.com/vi/${v.videoId}/mqdefault.jpg"
+               onerror="this.src='https://img.youtube.com/vi/${v.videoId}/default.jpg'" loading="lazy">
+          <div class="yta-play"><div class="yta-play-circle">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div></div>
+          ${v.duration ? `<div class="yta-duration">${v.duration}</div>` : ''}
+        </div>
+        <div class="yta-info">
+          <div class="yta-title">${v.title}</div>
+          <div class="yta-channel">${v.channel}</div>
+        </div>
+      </div>
+      <div class="yta-card-bottom">
+        <button class="yta-preview-btn"
+          onclick="window.open('https://www.youtube.com/watch?v=${v.videoId}','_blank')">▶ Preview</button>
+        <button class="yta-add-btn" id="ytadd-${i}"
+          onclick="ytPickAge(${i},'${v.videoId}','${v.title.replace(/'/g,"\\'").replace(/"/g,"&quot;")}','${v.channel.replace(/'/g,"\\'")}')">
+          ➕ Add to My Songs
+        </button>
+      </div>
+      <div id="ytage-${i}" style="display:none">
+        <div class="yta-age-row">
+          <button class="yta-age-btn" onclick="addFromYT(${i},'${v.videoId}','${v.title.replace(/'/g,"\\'").replace(/"/g,"&quot;")}','0-2')">👶 0–2</button>
+          <button class="yta-age-btn" onclick="addFromYT(${i},'${v.videoId}','${v.title.replace(/'/g,"\\'").replace(/"/g,"&quot;")}','3-5')">🧒 3–5</button>
+          <button class="yta-age-btn" onclick="addFromYT(${i},'${v.videoId}','${v.title.replace(/'/g,"\\'").replace(/"/g,"&quot;")}','6-8')">🎒 6–8</button>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function ytPickAge(i, videoId, title, channel) {
+  document.getElementById(`ytadd-${i}`).style.display = 'none';
+  document.getElementById(`ytage-${i}`).style.display = 'block';
+}
+
+function addFromYT(i, videoId, title, age) {
+  const emojis = ['🎵','🎶','🎼','🎤','🎸','🥁','🪗','🎹'];
+  const song = {
+    id:       'custom-' + Date.now(),
+    title:    title,
+    emoji:    emojis[Math.floor(Math.random() * emojis.length)],
+    age,
+    topics:   [],
+    isCustom: true,
+    videoId,
+    search:   title + ' kids song',
+    lyrics:   [{en:'(Tap ▶ to watch on YouTube!)', th:'(กดดู YouTube ได้เลย!)'}],
+    vocab:    []
+  };
+  customDB.push(song);
+  myList.add(song.id);
+  updateMyBadge();
+  // Show ✓ in card then switch to My Songs
+  const ageRow = document.getElementById(`ytage-${i}`);
+  if (ageRow) ageRow.innerHTML = `<div class="yta-added">✅ เพิ่มแล้ว! ไปที่ My Songs เพื่อดูเพลง</div>`;
+  setTimeout(() => {
+    clearSearch();
+    setView('my', document.getElementById('vbMy'));
+  }, 900);
+}
+
+// ── SETTINGS ─────────────────────────────────────────────────────
+function openSettings() {
+  buildChannelList();
+  document.getElementById('settingsModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function buildChannelList() {
+  const list = document.getElementById('channelList');
+  list.innerHTML = CHANNELS.map(c => `
+    <div class="channel-item">
+      <div class="channel-emoji">${c.emoji}</div>
+      <div class="channel-info">
+        <div class="channel-name">${c.name}</div>
+        <div class="channel-sub">${c.sub}</div>
+      </div>
+      <button class="ch-toggle ${channelSettings[c.key]?'on':''}" onclick="toggleChannel('${c.key}',this)" aria-label="Toggle ${c.name}"></button>
+    </div>
+  `).join('');
+}
+
+function toggleChannel(key, btn) {
+  channelSettings[key] = !channelSettings[key];
+  btn.classList.toggle('on', channelSettings[key]);
+}
+
+// ── TAB SWITCH ───────────────────────────────────────────────────
+function switchTab(tab) {
+  const map = {lyrics:0, vocab:1, bot:2};
+  document.querySelectorAll('.modal-tab').forEach((t,i) => t.classList.toggle('active', i===map[tab]));
+  ['lyricsPanel','vocabPanel','botPanel'].forEach((id,i) => {
+    document.getElementById(id).classList.toggle('active', i===map[tab]);
+  });
+}
+
+// ── WORD DICT (for subtitle word clicks) ─────────────────────────
+const WORD_DICT = {
+  shark:{en:"Shark",th:"ฉลาม",usage:"Noun — large ocean fish.",examples:["The shark swims fast.","I saw a shark!","Baby shark is friendly."]},
+  baby:{en:"Baby",th:"ทารก",usage:"Noun — very young child.",examples:["I have a baby sister.","The baby is sleeping.","Baby duck is cute!"]},
+  hunt:{en:"Hunt",th:"ล่า",usage:"Verb — search for and catch.",examples:["Lions hunt at night.","We hunt for eggs.","The cat hunts mice."]},
+  run:{en:"Run",th:"วิ่ง",usage:"Verb — move fast with legs.",examples:["I run to school.","The dog runs fast.","Run or we'll be late!"]},
+  safe:{en:"Safe",th:"ปลอดภัย",usage:"Adjective — free from danger.",examples:["Hold my hand — stay safe!","The rabbit is safe.","Wear a helmet to be safe."]},
+  away:{en:"Away",th:"ห่างออกไป",usage:"Adverb — at a distance.",examples:["The bird flew away.","Put toys away.","We drove far away."]},
+  twinkle:{en:"Twinkle",th:"ระยิบระยับ",usage:"Verb — shine with flickering light.",examples:["Stars twinkle at night.","Her eyes twinkle.","Lights twinkle beautifully."]},
+  star:{en:"Star",th:"ดาว",usage:"Noun — bright ball of gas in space.",examples:["I see five stars!","The star shines bright.","A gold star for you!"]},
+  wonder:{en:"Wonder",th:"สงสัย",usage:"Verb — think curiously.",examples:["I wonder what's in the box.","She wonders why.","I wonder where you are."]},
+  diamond:{en:"Diamond",th:"เพชร",usage:"Noun — precious sparkling gem.",examples:["The diamond ring sparkles.","Diamonds are very hard.","Princess wore a diamond crown."]},
+  light:{en:"Light",th:"แสง",usage:"Noun — brightness you can see.",examples:["Turn on the light.","Fireflies make light.","Sunlight is bright."]},
+  wheels:{en:"Wheels",th:"ล้อ",usage:"Noun — round parts making vehicles move.",examples:["My bike has two wheels.","The car has four wheels.","Wheels go round and round."]},
+  bus:{en:"Bus",th:"รถบัส",usage:"Noun — large vehicle for passengers.",examples:["I take the bus to school.","The bus stops at corners.","Wait at the bus stop."]},
+  driver:{en:"Driver",th:"คนขับรถ",usage:"Noun — person who drives.",examples:["The driver is friendly.","Drivers follow road rules.","My uncle is a driver."]},
+  horn:{en:"Horn",th:"แตร",usage:"Noun — warning sound on a vehicle.",examples:["The driver honked the horn.","Beep beep goes the horn.","Don't beep late at night."]},
+  people:{en:"People",th:"ผู้คน",usage:"Noun — group of persons.",examples:["Many people ride the bus.","People from all over the world.","Kind people help each other."]},
+  row:{en:"Row",th:"พายเรือ",usage:"Verb — move a boat with paddles.",examples:["Let's row across the lake.","He rows every morning.","Row, row, row your boat!"]},
+  gently:{en:"Gently",th:"เบาๆ",usage:"Adverb — softly and carefully.",examples:["She gently held the bird.","Brush gently.","Row gently please."]},
+  dream:{en:"Dream",th:"ความฝัน",usage:"Noun — images in your sleep. Also a goal.",examples:["I dreamed about flying.","My dream is to be a doctor.","Dream big!"]},
+  crocodile:{en:"Crocodile",th:"จระเข้",usage:"Noun — large dangerous reptile.",examples:["The crocodile has sharp teeth.","Never swim near crocodiles.","I saw a croc at the zoo."]},
+  scream:{en:"Scream",th:"กรีดร้อง",usage:"Verb — shout very loudly.",examples:["She screamed at the spider.","The crowd screamed with joy.","Don't scream indoors."]},
+  wool:{en:"Wool",th:"ขนแกะ",usage:"Noun — soft fluffy coat of a sheep.",examples:["Sweaters are made of wool.","The wool is very soft.","Grandma knits with wool."]},
+  full:{en:"Full",th:"เต็ม",usage:"Adjective — no more space.",examples:["The bag is full.","I am full — no more food!","The tub is full of water."]},
+  spider:{en:"Spider",th:"แมงมุม",usage:"Noun — eight-legged creature that spins webs.",examples:["The spider spun a web.","I found a spider in my room.","Some spiders are tiny."]},
+  rain:{en:"Rain",th:"ฝน",usage:"Noun — water falling from clouds.",examples:["I love jumping in puddles.","The rain washed the car.","Bring an umbrella!"]},
+  sun:{en:"Sun",th:"ดวงอาทิตย์",usage:"Noun — the star that gives us warmth.",examples:["The sun rises every morning.","Plants grow toward the sun.","Don't stare at the sun."]},
+  again:{en:"Again",th:"อีกครั้ง",usage:"Adverb — one more time.",examples:["Can you say that again?","She tried again.","Let's sing it again!"]},
+  lamb:{en:"Lamb",th:"ลูกแกะ",usage:"Noun — baby sheep.",examples:["The lamb is fluffy.","Baby sheep are called lambs.","The lamb followed Mary."]},
+  white:{en:"White",th:"สีขาว",usage:"Adjective — color of snow.",examples:["Snow is white.","She wore a white dress.","White clouds float by."]},
+  follow:{en:"Follow",th:"ตาม",usage:"Verb — go behind someone.",examples:["The puppy follows me.","Follow the arrows.","Please follow the rules."]},
+  laugh:{en:"Laugh",th:"หัวเราะ",usage:"Verb — make sounds when something is funny.",examples:["The baby laughs at funny faces.","We all laughed at the joke.","Laughter is the best medicine."]},
+  rock:{en:"Rock",th:"โยก",usage:"Verb — move gently back and forth.",examples:["Mom rocks the baby.","The boat rocks on waves.","She rocked in the chair."]},
+  wind:{en:"Wind",th:"ลม",usage:"Noun — moving air.",examples:["The wind blows leaves away.","It is so windy today!","A gentle wind cooled us."]},
+  fall:{en:"Fall",th:"ตก / ล้ม",usage:"Verb — drop down to a lower place.",examples:["Leaves fall in autumn.","I fell off my bike.","Rain falls from clouds."]},
+  tree:{en:"Tree",th:"ต้นไม้",usage:"Noun — tall plant with a trunk and branches.",examples:["We climbed the mango tree.","Birds nest in trees.","The old tree is 100 years old."]},
+  sing:{en:"Sing",th:"ร้องเพลง",usage:"Verb — make music with your voice.",examples:["I love to sing.","Birds sing in the morning.","Let's sing together!"]},
+  know:{en:"Know",th:"รู้",usage:"Verb — have information about something.",examples:["I know how to count.","Do you know the answer?","She knows all the words."]},
+  farm:{en:"Farm",th:"ฟาร์ม",usage:"Noun — land for growing food and raising animals.",examples:["We visited a farm.","The farmer wakes up early.","My uncle has a rice farm."]},
+  cow:{en:"Cow",th:"วัว",usage:"Noun — large animal that gives us milk.",examples:["The cow eats grass.","We get milk from cows.","The farmer has ten cows."]},
+  pig:{en:"Pig",th:"หมู",usage:"Noun — farm animal, actually very smart.",examples:["The pig rolls in mud.","Pigs are smarter than you think.","The pig oinks loudly."]},
+  duck:{en:"Duck",th:"เป็ด",usage:"Noun — bird that can walk, fly, AND swim.",examples:["The duck swims with ducklings.","Ducks say quack quack.","We fed the ducks bread."]},
+  head:{en:"Head",th:"หัว",usage:"Noun — top of your body with face and brain.",examples:["Wear a helmet to protect your head.","She nodded her head.","Use your head — think!"]},
+  shoulders:{en:"Shoulders",th:"ไหล่",usage:"Noun — connects your arms to your body.",examples:["He carried her on his shoulders.","I shrugged my shoulders.","Backpacks rest on your shoulders."]},
+  knees:{en:"Knees",th:"เข่า",usage:"Noun — joints in the middle of your legs.",examples:["I scraped my knee.","Bend your knees when jumping.","She sat hugging her knees."]},
+  toes:{en:"Toes",th:"นิ้วเท้า",usage:"Noun — five small parts at end of each foot.",examples:["Wiggle your toes!","She stood on tiptoes.","I stubbed my toe."]},
+  eyes:{en:"Eyes",th:"ตา",usage:"Noun — organs you use to see.",examples:["Close your eyes and wish.","She has beautiful eyes.","My eyes are tired."]},
+  ears:{en:"Ears",th:"หู",usage:"Noun — organs you use to hear.",examples:["Rabbits have long ears.","Listen with your ears.","He whispered in my ear."]},
+  mouth:{en:"Mouth",th:"ปาก",usage:"Noun — used for eating and speaking.",examples:["Open your mouth at the dentist.","Don't talk with food in your mouth.","She smiled with her mouth."]},
+  nose:{en:"Nose",th:"จมูก",usage:"Noun — used to smell and breathe.",examples:["I smell flowers with my nose.","Blow your nose.","The clown had a red nose."]},
+  happy:{en:"Happy",th:"มีความสุข",usage:"Adjective — feeling joy.",examples:["I feel happy with friends.","A wagging tail = happy dog.","Helping others makes me happy."]},
+  clap:{en:"Clap",th:"ตบมือ",usage:"Verb — hit hands together.",examples:["Clap for the performer!","The audience clapped.","Clap along to the music."]},
+  stomp:{en:"Stomp",th:"กระทืบ",usage:"Verb — step hard with your foot.",examples:["Stomp your feet!","The elephant stomps.","He stomped upstairs."]},
+  shout:{en:"Shout",th:"ตะโกน",usage:"Verb — speak very loudly.",examples:["Don't shout indoors.","He shouted for help.","The fans shouted hooray!"]},
+  hill:{en:"Hill",th:"เนินเขา",usage:"Noun — raised land smaller than a mountain.",examples:["We rolled down the hill.","The house is on a hill.","Climb the hill for a great view!"]},
+  far:{en:"Far",th:"ไกล",usage:"Adjective — a great distance away.",examples:["The school is not far.","Stars are very far away.","How far to the next town?"]},
+  sad:{en:"Sad",th:"เศร้า",usage:"Adjective — feeling unhappy.",examples:["She felt sad when her friend left.","The dog looks sad alone.","A sad song can make you cry."]},
+  caught:{en:"Caught",th:"จับได้",usage:"Past tense of 'catch'.",examples:["I caught a butterfly.","The goalkeeper caught the ball.","She caught the cup just in time."]},
+  fish:{en:"Fish",th:"ปลา",usage:"Noun — animal that lives in water.",examples:["We feed our pet fish.","Dad caught three fish.","Fish swim with their fins."]},
+  finger:{en:"Finger",th:"นิ้วมือ",usage:"Noun — one of five parts at end of hand.",examples:["Point your finger at the map.","I cut my finger — ouch!","Count on your fingers."]},
+  play:{en:"Play",th:"เล่น",usage:"Verb — do something fun.",examples:["Children love to play.","I play football on Saturdays.","Let's play hide and seek!"]},
+  wall:{en:"Wall",th:"กำแพง",usage:"Noun — vertical structure separating spaces.",examples:["Don't climb the wall!","We painted the wall yellow.","The garden has a stone wall."]},
+  king:{en:"King",th:"กษัตริย์",usage:"Noun — male ruler of a country.",examples:["The king wore a golden crown.","The king had a magic ring.","Thailand has a beloved king."]},
+  together:{en:"Together",th:"ด้วยกัน",usage:"Adverb — with each other.",examples:["We do everything together.","Let's build it together.","Together we are stronger."]},
+  sunshine:{en:"Sunshine",th:"แสงแดด",usage:"Noun — warm bright light from the sun.",examples:["I love playing in sunshine.","Good morning, sunshine!","Sunshine makes flowers grow."]},
+  love:{en:"Love",th:"รัก",usage:"Noun/Verb — deep feeling of affection.",examples:["I love my family.","She loves reading books.","Tell people you love them!"]},
+  monkey:{en:"Monkey",th:"ลิง",usage:"Noun — playful animal that loves to climb.",examples:["The monkey swings in the jungle.","Monkeys are very clever.","I saw a monkey at the zoo!"]},
+  jump:{en:"Jump",th:"กระโดด",usage:"Verb — push yourself up off the ground.",examples:["Jump as high as you can!","The frog jumped into the pond.","We jump rope at recess."]},
+  doctor:{en:"Doctor",th:"หมอ",usage:"Noun — person who helps sick people.",examples:["The doctor checked my throat.","Go to the doctor if sick.","I want to be a doctor."]},
+  bay:{en:"Bay",th:"อ่าว",usage:"Noun — curved coastal area of water.",examples:["We swam in the bay.","Boats park in the bay.","The bay has clear water."]},
+  whale:{en:"Whale",th:"ปลาวาฬ",usage:"Noun — largest animal on Earth.",examples:["The whale leapt out of the ocean!","Blue whales are enormous.","Whales sing to each other."]},
+  grow:{en:"Grow",th:"เติบโต",usage:"Verb — get bigger over time.",examples:["Plants grow with sunlight.","You grow taller every year.","I grow tomatoes in my garden."]},
+  drum:{en:"Drum",th:"กลอง",usage:"Noun — musical instrument you hit to make a beat.",examples:["He plays the drum in the band.","Beat the drum — boom!","Drums are in every music."]},
+  old:{en:"Old",th:"แก่ / เก่า",usage:"Adjective — existed for a long time.",examples:["Grandpa is old but active.","This tree is 200 years old!","Old books teach us so much."]},
+  home:{en:"Home",th:"บ้าน",usage:"Noun — where you live and feel safe.",examples:["There's no place like home.","I go home after school.","Home is where family is."]},
+  mountain:{en:"Mountain",th:"ภูเขา",usage:"Noun — very large hill.",examples:["We hiked up the mountain.","The mountain is covered with snow.","It takes hours to climb a mountain."]},
+  friends:{en:"Friends",th:"เพื่อน",usage:"Noun — people you like and enjoy spending time with.",examples:["My best friend walks to school with me.","Good friends support each other.","I made new friends at camp."]},
+  ants:{en:"Ants",th:"มด",usage:"Noun — tiny hardworking insects.",examples:["Ants carry 20x their weight.","We found ants in the sugar bowl.","An ant colony has millions of members."]},
+  stop:{en:"Stop",th:"หยุด",usage:"Verb — end movement or an action.",examples:["Stop at the red light.","The music stopped.","She stopped running when tired."]},
+  farmer:{en:"Farmer",th:"ชาวนา",usage:"Noun — person who works on a farm.",examples:["The farmer wakes before sunrise.","Farmers grow vegetables.","The farmer drove his tractor."]},
+  dog:{en:"Dog",th:"สุนัข",usage:"Noun — loyal popular pet animal.",examples:["My dog wags its tail.","Dogs are man's best friend.","I walk my dog every evening."]},
+  name:{en:"Name",th:"ชื่อ",usage:"Noun — what someone or something is called.",examples:["My name is Nan.","The dog's name is Bingo.","Write your name on the paper."]},
+  spell:{en:"Spell",th:"สะกด",usage:"Verb — say or write letters of a word in order.",examples:["Can you spell your name?","B-I-N-G-O — spell Bingo!","Practice spelling every day."]},
+  jungle:{en:"Jungle",th:"ป่าดงดิบ",usage:"Noun — thick tropical forest full of wild animals.",examples:["Monkeys swing in the jungle.","The jungle is hot and rainy.","We heard roars deep in the jungle."]},
+  gorilla:{en:"Gorilla",th:"กอริลลา",usage:"Noun — the largest primate, a big strong ape.",examples:["The gorilla beats its chest.","Gorillas live in family groups.","Baby gorillas love to play."]},
+  washing:{en:"Washing",th:"ซัก / ล้าง",usage:"Verb — cleaning with water and soap.",examples:["He is washing his hands.","She is washing the clothes.","Washing your face is important."]},
+  clothes:{en:"Clothes",th:"เสื้อผ้า",usage:"Noun — things we wear to cover our body.",examples:["Put on your clean clothes.","My clothes are colourful.","She neatly folded her clothes."]},
+  great:{en:"Great",th:"ยิ่งใหญ่",usage:"Adjective — very large or very good.",examples:["What a great gorilla!","You did a great job!","The great wall is very long."]},
+  moon:{en:"Moon",th:"ดวงจันทร์",usage:"Noun — large round object orbiting Earth, visible at night.",examples:["The moon is so bright tonight!","Astronauts walked on the moon.","I can see the full moon from my window."]},
+  rocket:{en:"Rocket",th:"จรวด",usage:"Noun — vehicle that flies into space using powerful engines.",examples:["The rocket blasted off with a boom!","I want to ride a rocket to space.","The rocket flew past the clouds."]},
+  zoom:{en:"Zoom",th:"พุ่งไปอย่างเร็ว",usage:"Verb — to move very fast.",examples:["The car zoomed down the road.","Zoom zoom — the rocket went up!","He zoomed past on his scooter."]},
+  planet:{en:"Planet",th:"ดาวเคราะห์",usage:"Noun — a large round object that orbits a star.",examples:["Earth is the planet we live on.","There are 8 planets around the sun.","Which planet is biggest? Jupiter!"]},
+  space:{en:"Space",th:"อวกาศ",usage:"Noun — the vast area beyond Earth's atmosphere.",examples:["Astronauts travel to space.","Space is dark and very cold.","I want to explore space someday!"]},
+  orbit:{en:"Orbit",th:"โคจรรอบ",usage:"Verb — to travel in a circular path around something.",examples:["Earth orbits the sun once a year.","The moon orbits Earth.","Satellites orbit our planet."]},
+  rings:{en:"Rings",th:"วงแหวน",usage:"Noun — circles of ice and rock around a planet.",examples:["Saturn has beautiful rings.","The rings of Saturn shine in sunlight.","I drew a planet with big rings."]},
+};
+</script>
+</body>
+</html>
